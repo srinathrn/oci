@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Sign in — Sahi OCI</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Sign in to Sahi OCI to save your OCI application progress and documents." />
+
+  <!-- CSP: allow Tailwind CDN, Firebase, Google OAuth/Drive, lucide icons -->
+  <meta http-equiv="Content-Security-Policy" content="
+    default-src 'self';
+    script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://www.gstatic.com https://apis.google.com https://accounts.google.com https://unpkg.com;
+    style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
+    font-src  https://fonts.gstatic.com;
+    img-src   'self' data: https:;
+    connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://accounts.google.com wss://*.firebaseio.com;
+    frame-src  https://*.firebaseapp.com https://accounts.google.com;
+  " />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CDN (Play) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui'],
+            display: ['Fraunces', 'Georgia', 'serif']
+          },
+          colors: {
+            saffron: {
+              50:  '#FFF7ED', 100: '#FFEDD5', 200: '#FED7AA', 300: '#FDBA74',
+              400: '#FB923C', 500: '#F97316', 600: '#EA580C', 700: '#C2410C',
+              800: '#9A3412', 900: '#7C2D12'
+            },
+            navy: {
+              50:  '#EFF2FB', 100: '#DCE3F5', 500: '#3B5BA9',
+              700: '#1E3A8A', 800: '#172554', 900: '#0F172A'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="font-sans antialiased bg-gradient-to-br from-saffron-50 via-white to-navy-50 min-h-screen">
+
+  <nav id="sahi-nav" class="bg-white/80 backdrop-blur border-b border-slate-200 sticky top-0 z-40"></nav>
+
+  <main class="max-w-md mx-auto px-4 sm:px-6 pt-10 pb-16">
+
+    <div class="text-center mb-8">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-saffron-100 text-saffron-700 text-xs font-semibold mb-4">
+        <i data-lucide="sparkles" class="w-3 h-3"></i>
+        Save your progress across devices
+      </div>
+      <h1 class="font-display text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
+        Welcome to <span class="text-saffron-600">Sahi OCI</span>
+      </h1>
+      <p class="mt-2 text-slate-600">
+        Sign in to save your checklist, notes, and documents.
+      </p>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-100 p-6 sm:p-8">
+
+      <!-- Tab toggle -->
+      <div class="flex rounded-lg bg-slate-100 p-1 mb-6">
+        <button type="button" id="tab-signin"
+          class="tab-btn flex-1 py-2 rounded-md text-sm font-semibold transition
+                 bg-white text-slate-900 shadow-sm">
+          Sign in
+        </button>
+        <button type="button" id="tab-signup"
+          class="tab-btn flex-1 py-2 rounded-md text-sm font-semibold transition
+                 text-slate-600">
+          Create account
+        </button>
+      </div>
+
+      <!-- Google button -->
+      <button type="button" id="btn-google"
+        class="w-full flex items-center justify-center gap-3 border border-slate-200
+               rounded-lg py-2.5 font-medium text-slate-700 hover:bg-slate-50 transition">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/>
+          <path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.9-3c-1.1.7-2.4 1.2-4 1.2-3.1 0-5.7-2.1-6.6-4.9H1.4v3.1A12 12 0 0 0 12 24z"/>
+          <path fill="#FBBC05" d="M5.4 14.4A7.2 7.2 0 0 1 5 12c0-.8.1-1.6.4-2.4V6.5H1.4A12 12 0 0 0 0 12c0 1.9.5 3.8 1.4 5.5l4-3.1z"/>
+          <path fill="#EA4335" d="M12 4.8c1.8 0 3.4.6 4.6 1.8l3.5-3.5C17.9 1.1 15.2 0 12 0 7.4 0 3.4 2.6 1.4 6.5l4 3.1C6.3 6.8 8.9 4.8 12 4.8z"/>
+        </svg>
+        Continue with Google
+      </button>
+
+      <div class="flex items-center gap-3 my-5 text-xs text-slate-400 uppercase tracking-wider">
+        <span class="flex-1 h-px bg-slate-200"></span>
+        <span>or use email</span>
+        <span class="flex-1 h-px bg-slate-200"></span>
+      </div>
+
+      <!-- Email form -->
+      <form id="auth-form" class="space-y-4" autocomplete="on">
+        <div id="name-wrap" class="hidden">
+          <label for="name" class="block text-sm font-semibold text-slate-700 mb-1.5">
+            Your name
+          </label>
+          <input type="text" id="name" name="name" autocomplete="name"
+            maxlength="120"
+            class="w-full px-3 py-2.5 rounded-lg border border-slate-300
+                   focus:border-saffron-500 focus:ring-2 focus:ring-saffron-200 outline-none"
+            placeholder="First Last" />
+        </div>
+
+        <div>
+          <label for="email" class="block text-sm font-semibold text-slate-700 mb-1.5">
+            Email
+          </label>
+          <input type="email" id="email" name="email" autocomplete="email" required
+            maxlength="320"
+            class="w-full px-3 py-2.5 rounded-lg border border-slate-300
+                   focus:border-saffron-500 focus:ring-2 focus:ring-saffron-200 outline-none"
+            placeholder="you@example.com" />
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="password" class="block text-sm font-semibold text-slate-700">
+              Password
+            </label>
+            <button type="button" id="forgot-link"
+              class="text-xs text-saffron-700 hover:underline hidden">
+              Forgot?
+            </button>
+          </div>
+          <input type="password" id="password" name="password" required
+            autocomplete="current-password" minlength="6"
+            class="w-full px-3 py-2.5 rounded-lg border border-slate-300
+                   focus:border-saffron-500 focus:ring-2 focus:ring-saffron-200 outline-none"
+            placeholder="At least 6 characters" />
+          <p class="mt-1 text-xs text-slate-500" id="password-hint">
+            We'll never share your email. Progress is stored in your private account.
+          </p>
+        </div>
+
+        <button type="submit" id="submit-btn"
+          class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold
+                 py-2.5 rounded-lg transition flex items-center justify-center gap-2">
+          <span id="submit-label">Sign in</span>
+          <span id="submit-spinner" class="hidden w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+        </button>
+      </form>
+
+      <p id="auth-error" class="mt-4 text-sm text-rose-600 hidden"></p>
+
+    </div>
+
+    <p class="mt-6 text-center text-xs text-slate-500">
+      By continuing you agree to keep your OCI documents in your own Google Drive.
+      Sahi OCI stores only your progress and notes, never your documents.
+    </p>
+
+  </main>
+
+  <!-- ================= Attribution footer ================= -->
+  <footer class="border-t border-slate-200 bg-slate-50 mt-16">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10">
+      <div class="grid md:grid-cols-2 gap-8">
+        <div>
+          <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
+            Sources &amp; Inspiration
+          </p>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Most of what we know about filing an OCI for a US-born minor comes from a generous,
+            detail-rich post by
+            <a href="https://www.aplacecalledhere.com/oci-card-for-us-born-minors/"
+               target="_blank" rel="noopener noreferrer"
+               class="text-saffron-700 font-medium hover:underline">
+              A Place Called Here — "OCI Card for US-Born Minors"
+            </a>.
+            Their lived experience filled in gaps the official sites leave open.
+          </p>
+        </div>
+        <div class="text-sm text-slate-500 md:text-right">
+          <p>© <span id="year"></span> Sahi OCI — a personal, non-official tool.</p>
+          <p class="mt-1">Not affiliated with the Government of India, BLS, or any consulate.</p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="firebase-config.js"></script>
+  <script type="module" src="app.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script type="module">
+    import {
+      signUpEmail, signInEmail, signInWithGoogle, resetPassword,
+      initAuthState, toast
+    } from "./app.js";
+
+    lucide.createIcons();
+    const yearEl = document.getElementById("year");
+    if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+    // If already signed in, bounce to checklist.
+    initAuthState({
+      onUser: (user) => {
+        if (user) {
+          const ret = sessionStorage.getItem("sahi_returnTo") || "checklist.html";
+          sessionStorage.removeItem("sahi_returnTo");
+          window.location.href = ret;
+        }
+      }
+    });
+
+    // ---- Tab switching ----
+    const tabSignIn = document.getElementById("tab-signin");
+    const tabSignUp = document.getElementById("tab-signup");
+    const nameWrap  = document.getElementById("name-wrap");
+    const pwField   = document.getElementById("password");
+    const pwHint    = document.getElementById("password-hint");
+    const submitLabel = document.getElementById("submit-label");
+    const forgotLink  = document.getElementById("forgot-link");
+
+    let mode = "signin";
+    function setMode(next) {
+      mode = next;
+      const on = ["bg-white", "text-slate-900", "shadow-sm"];
+      const off = ["text-slate-600"];
+      if (mode === "signin") {
+        tabSignIn.classList.add(...on); tabSignIn.classList.remove(...off);
+        tabSignUp.classList.remove(...on); tabSignUp.classList.add(...off);
+        nameWrap.classList.add("hidden");
+        submitLabel.textContent = "Sign in";
+        pwField.setAttribute("autocomplete", "current-password");
+        pwHint.textContent = "We'll never share your email.";
+        forgotLink.classList.remove("hidden");
+      } else {
+        tabSignUp.classList.add(...on); tabSignUp.classList.remove(...off);
+        tabSignIn.classList.remove(...on); tabSignIn.classList.add(...off);
+        nameWrap.classList.remove("hidden");
+        submitLabel.textContent = "Create account";
+        pwField.setAttribute("autocomplete", "new-password");
+        pwHint.textContent = "Use at least 6 characters. We recommend a password manager.";
+        forgotLink.classList.add("hidden");
+      }
+    }
+    tabSignIn.addEventListener("click", () => setMode("signin"));
+    tabSignUp.addEventListener("click", () => setMode("signup"));
+
+    // ---- Form submit ----
+    const form = document.getElementById("auth-form");
+    const errBox = document.getElementById("auth-error");
+    const spin = document.getElementById("submit-spinner");
+    const btn  = document.getElementById("submit-btn");
+
+    function showError(msg) {
+      errBox.textContent = msg;
+      errBox.classList.remove("hidden");
+    }
+    function clearError() {
+      errBox.classList.add("hidden");
+      errBox.textContent = "";
+    }
+    function setBusy(on) {
+      btn.disabled = on;
+      spin.classList.toggle("hidden", !on);
+      submitLabel.classList.toggle("opacity-60", on);
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearError();
+      setBusy(true);
+      const email = document.getElementById("email").value.trim();
+      const pw    = document.getElementById("password").value;
+      const name  = document.getElementById("name").value.trim();
+      try {
+        if (mode === "signin") {
+          await signInEmail(email, pw);
+        } else {
+          if (pw.length < 6) throw new Error("Password must be at least 6 characters.");
+          await signUpEmail(email, pw, name || email.split("@")[0]);
+        }
+        toast("Signed in!", "success");
+      } catch (err) {
+        showError(friendly(err));
+      } finally {
+        setBusy(false);
+      }
+    });
+
+    document.getElementById("btn-google").addEventListener("click", async () => {
+      clearError();
+      setBusy(true);
+      try {
+        await signInWithGoogle();
+        toast("Signed in with Google", "success");
+      } catch (err) {
+        showError(friendly(err));
+      } finally {
+        setBusy(false);
+      }
+    });
+
+    forgotLink.addEventListener("click", async () => {
+      const email = document.getElementById("email").value.trim();
+      if (!email) { showError("Enter your email above, then click Forgot."); return; }
+      try {
+        await resetPassword(email);
+        toast("Password reset email sent — check your inbox.", "success", 5000);
+      } catch (err) {
+        showError(friendly(err));
+      }
+    });
+
+    function friendly(err) {
+      const code = err?.code || "";
+      const map = {
+        "auth/invalid-email": "That doesn't look like a valid email.",
+        "auth/user-not-found": "No account for that email. Try Create account.",
+        "auth/wrong-password": "Wrong password. Try again or use Forgot.",
+        "auth/invalid-credential": "Wrong email or password.",
+        "auth/email-already-in-use": "An account already exists for this email. Try signing in.",
+        "auth/weak-password": "Password is too weak — 6+ characters please.",
+        "auth/popup-closed-by-user": "Google sign-in was cancelled.",
+        "auth/network-request-failed": "Network error. Check your connection."
+      };
+      return map[code] || err.message || "Something went wrong. Try again.";
+    }
+  </script>
+</body>
+</html>

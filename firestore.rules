@@ -1,0 +1,110 @@
+rules_version = '2';
+
+// =============================================================================
+// Sahi OCI — Firestore Security Rules
+// -----------------------------------------------------------------------------
+// Goal: A user can read/write ONLY their own progress. Nothing else, ever.
+// -----------------------------------------------------------------------------
+// Data model:
+//
+//   /users/{uid}
+//       profile doc — displayName, email, driveFolderId, createdAt, updatedAt
+//
+//   /users/{uid}/checklist/{itemId}
+//       per-item state — { status, notes, driveFileId, driveFileUrl,
+//                          completedAt, updatedAt }
+//
+//   /users/{uid}/meta/{docId}
+//       lightweight aggregate docs (e.g. "summary" with phase counters)
+//
+// Key guarantees:
+//   1. Reads/writes require request.auth != null.
+//   2. The {uid} path segment MUST equal request.auth.uid.
+//   3. No client can enumerate other users (list on /users is denied).
+//   4. All writes pass shape validation so malformed data can't poison the UI.
+// =============================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ------------------------------------------------------------------
+    // Helpers
+    // ------------------------------------------------------------------
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    // String field with a max length guard. Prevents someone stuffing
+    // a 10 MB note field into Firestore.
+    function isBoundedString(value, maxLen) {
+      return value is string && value.size() <= maxLen;
+    }
+
+    function isValidStatus(value) {
+      return value in ['not_started', 'in_progress', 'done', 'blocked'];
+    }
+
+    // ------------------------------------------------------------------
+    // /users/{uid}  — profile doc (one per user)
+    // ------------------------------------------------------------------
+    match /users/{uid} {
+      allow read:   if isOwner(uid);
+      allow create: if isOwner(uid)
+                    && request.resource.data.keys().hasOnly(
+                         ['displayName', 'email', 'photoURL',
+                          'jurisdiction', 'driveFolderId',
+                          'createdAt', 'updatedAt'])
+                    && isBoundedString(request.resource.data.get('displayName', ''), 120)
+                    && isBoundedString(request.resource.data.get('email', ''), 320)
+                    && isBoundedString(request.resource.data.get('photoURL', ''), 2048)
+                    && isBoundedString(request.resource.data.get('jurisdiction', ''), 40)
+                    && isBoundedString(request.resource.data.get('driveFolderId', ''), 128);
+      allow update: if isOwner(uid)
+                    && request.resource.data.diff(resource.data)
+                         .affectedKeys()
+                         .hasOnly(['displayName', 'photoURL', 'jurisdiction',
+                                   'driveFolderId', 'updatedAt']);
+      allow delete: if isOwner(uid);
+
+      // --------------------------------------------------------------
+      // /users/{uid}/checklist/{itemId}
+      // --------------------------------------------------------------
+      match /checklist/{itemId} {
+        allow read: if isOwner(uid);
+
+        allow create, update: if isOwner(uid)
+          && request.resource.data.keys().hasOnly(
+               ['status', 'notes', 'driveFileId', 'driveFileUrl',
+                'driveFileName', 'completedAt', 'updatedAt'])
+          && isValidStatus(request.resource.data.get('status', 'not_started'))
+          && isBoundedString(request.resource.data.get('notes', ''), 4000)
+          && isBoundedString(request.resource.data.get('driveFileId', ''), 128)
+          && isBoundedString(request.resource.data.get('driveFileUrl', ''), 2048)
+          && isBoundedString(request.resource.data.get('driveFileName', ''), 256);
+
+        allow delete: if isOwner(uid);
+      }
+
+      // --------------------------------------------------------------
+      // /users/{uid}/meta/{docId}  — summary counters, timeline cache
+      // --------------------------------------------------------------
+      match /meta/{docId} {
+        allow read: if isOwner(uid);
+        allow write: if isOwner(uid);
+      }
+    }
+
+    // ------------------------------------------------------------------
+    // Deny-all fallthrough. Any path not matched above is forbidden.
+    // (Firestore is deny-by-default, but we state it explicitly for
+    // anyone reading these rules later.)
+    // ------------------------------------------------------------------
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

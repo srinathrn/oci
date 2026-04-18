@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Sahi OCI — The one-stop OCI application guide & tracker</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Sahi OCI walks you through every step of the OCI application — no missed prerequisites, no confusion, no second-guessing. Built by people who've done it twice." />
+  <meta property="og:title" content="Sahi OCI — OCI applications, made sahi." />
+  <meta property="og:description" content="Dependency-aware checklist, friendly step-by-step guide, and document tracker for OCI applications in the US." />
+
+  <meta http-equiv="Content-Security-Policy" content="
+    default-src 'self';
+    script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://www.gstatic.com https://apis.google.com https://accounts.google.com https://unpkg.com;
+    style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
+    font-src  https://fonts.gstatic.com;
+    img-src   'self' data: https:;
+    connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://accounts.google.com wss://*.firebaseio.com;
+    frame-src  https://*.firebaseapp.com https://accounts.google.com;
+  " />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui'],
+            display: ['Fraunces', 'Georgia', 'serif']
+          },
+          colors: {
+            saffron: { 50:'#FFF7ED',100:'#FFEDD5',200:'#FED7AA',300:'#FDBA74',400:'#FB923C',500:'#F97316',600:'#EA580C',700:'#C2410C',800:'#9A3412',900:'#7C2D12' },
+            navy:    { 50:'#EFF2FB',100:'#DCE3F5',500:'#3B5BA9',700:'#1E3A8A',800:'#172554',900:'#0F172A' }
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="font-sans antialiased bg-white text-slate-900">
+
+  <nav id="sahi-nav" class="bg-white/85 backdrop-blur border-b border-slate-200 sticky top-0 z-40"></nav>
+
+  <!-- =================== HERO =================== -->
+  <section class="relative overflow-hidden">
+    <div class="absolute inset-0 bg-gradient-to-br from-saffron-50 via-white to-navy-50 -z-10"></div>
+    <div class="absolute -top-32 -right-32 w-96 h-96 bg-saffron-200 rounded-full blur-3xl opacity-40 -z-10"></div>
+    <div class="absolute top-40 -left-20 w-80 h-80 bg-navy-100 rounded-full blur-3xl opacity-40 -z-10"></div>
+
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-16 pb-20 sm:pt-24 sm:pb-28">
+      <div class="max-w-3xl">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-saffron-200 text-saffron-700 text-xs font-semibold shadow-sm mb-6">
+          <i data-lucide="stamp" class="w-3 h-3"></i>
+          Built by parents who've filed OCI applications twice
+        </div>
+
+        <h1 class="font-display font-black text-4xl sm:text-6xl leading-[1.05] tracking-tight">
+          OCI applications,<br/>
+          <span class="relative inline-block">
+            made <span class="text-saffron-600">sahi.</span>
+            <svg class="absolute -bottom-2 left-0 w-full" viewBox="0 0 260 12" fill="none" aria-hidden="true">
+              <path d="M2 9 C 60 2, 130 2, 258 7" stroke="#F97316" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+          </span>
+        </h1>
+
+        <p class="mt-6 text-lg sm:text-xl text-slate-600 max-w-2xl leading-relaxed">
+          The OCI process is a maze of 30+ steps scattered across government sites, consulate portals,
+          apostille offices, and notary appointments. Miss one prerequisite and you're back to square one.
+          We map every step in the right order so you won't.
+        </p>
+
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a href="checklist.html"
+            class="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white font-semibold px-6 py-3 rounded-xl shadow-lg shadow-slate-900/10 transition">
+            Start my checklist
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </a>
+          <a href="guide.html"
+            class="inline-flex items-center gap-2 bg-white border border-slate-200 hover:border-slate-300 text-slate-900 font-semibold px-6 py-3 rounded-xl transition">
+            <i data-lucide="book-open" class="w-4 h-4"></i>
+            Read the guide
+          </a>
+        </div>
+
+        <div class="mt-8 flex items-center gap-6 text-sm text-slate-500">
+          <div class="flex items-center gap-2">
+            <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>
+            Your data stays in your account
+          </div>
+          <div class="flex items-center gap-2">
+            <i data-lucide="cloud" class="w-4 h-4 text-emerald-600"></i>
+            Documents in your Google Drive
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================== THE PROBLEM =================== -->
+  <section class="py-16 bg-slate-50 border-y border-slate-100">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <h2 class="font-display text-3xl sm:text-4xl font-black text-slate-900 max-w-2xl">
+        If you've started the OCI process, this probably sounds familiar.
+      </h2>
+      <p class="mt-3 text-slate-600 max-w-2xl">
+        The steps exist — but nowhere are they in the right order, with dependencies called out,
+        with the small gotchas that waste entire weekends.
+      </p>
+
+      <div class="mt-10 grid md:grid-cols-3 gap-6">
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 sahi-lift">
+          <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center mb-3">
+            <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+          </div>
+          <h3 class="font-bold text-lg">You showed up at the notary without a signature pad</h3>
+          <p class="mt-2 text-slate-600 text-sm leading-relaxed">
+            Some notaries don't take international consulate paperwork. You call three more.
+            It's Friday afternoon. The apostille office closes at 4.
+          </p>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 sahi-lift">
+          <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center mb-3">
+            <i data-lucide="repeat" class="w-5 h-5"></i>
+          </div>
+          <h3 class="font-bold text-lg">You got the apostille — but needed notarization first</h3>
+          <p class="mt-2 text-slate-600 text-sm leading-relaxed">
+            Some states require the birth certificate to be notarized <em>before</em> apostille.
+            You learn this after mailing it in. Two weeks gone.
+          </p>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 sahi-lift">
+          <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center mb-3">
+            <i data-lucide="map-pin" class="w-5 h-5"></i>
+          </div>
+          <h3 class="font-bold text-lg">Your state apostille office hours are... creative</h3>
+          <p class="mt-2 text-slate-600 text-sm leading-relaxed">
+            CA walk-in cuts off 2 hours before "closing." NY is mail-only. Nobody tells you which.
+            You take a day off for nothing.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================== WHAT WE DO =================== -->
+  <section class="py-20">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="text-center max-w-3xl mx-auto mb-14">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-saffron-100 text-saffron-700 text-xs font-semibold mb-4">
+          <i data-lucide="compass" class="w-3 h-3"></i>
+          What Sahi OCI gives you
+        </div>
+        <h2 class="font-display text-3xl sm:text-5xl font-black tracking-tight">
+          One site. Every step. In the right order.
+        </h2>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-6">
+        <div class="p-8 rounded-2xl bg-gradient-to-br from-saffron-50 to-white border border-saffron-100">
+          <div class="w-12 h-12 rounded-xl bg-saffron-500 text-white flex items-center justify-center mb-4">
+            <i data-lucide="list-checks" class="w-6 h-6"></i>
+          </div>
+          <h3 class="font-display font-black text-xl mb-2">Dependency-aware checklist</h3>
+          <p class="text-slate-600 leading-relaxed">
+            Every step knows what must come before it. Locked items stay dim until you're actually ready
+            for them — so you never mail something before it's been notarized, or book BLS before you have the apostille.
+          </p>
+        </div>
+
+        <div class="p-8 rounded-2xl bg-gradient-to-br from-navy-50 to-white border border-navy-100">
+          <div class="w-12 h-12 rounded-xl bg-navy-700 text-white flex items-center justify-center mb-4">
+            <i data-lucide="book-open" class="w-6 h-6"></i>
+          </div>
+          <h3 class="font-display font-black text-xl mb-2">Friend-who's-done-it guide</h3>
+          <p class="text-slate-600 leading-relaxed">
+            Written like a conversation, not a government memo. Every callout has the
+            "here's what tripped us up" detail you can't find on the official site.
+          </p>
+        </div>
+
+        <div class="p-8 rounded-2xl bg-gradient-to-br from-emerald-50 to-white border border-emerald-100">
+          <div class="w-12 h-12 rounded-xl bg-emerald-600 text-white flex items-center justify-center mb-4">
+            <i data-lucide="cloud" class="w-6 h-6"></i>
+          </div>
+          <h3 class="font-display font-black text-xl mb-2">Documents in your own Drive</h3>
+          <p class="text-slate-600 leading-relaxed">
+            We ask for the narrowest Google permission possible —
+            <code class="text-xs bg-slate-100 px-1.5 py-0.5 rounded">drive.file</code>.
+            Your birth certificate, notarized forms, and receipts stay in your folder, not ours.
+          </p>
+        </div>
+
+        <div class="p-8 rounded-2xl bg-gradient-to-br from-purple-50 to-white border border-purple-100">
+          <div class="w-12 h-12 rounded-xl bg-purple-600 text-white flex items-center justify-center mb-4">
+            <i data-lucide="timer" class="w-6 h-6"></i>
+          </div>
+          <h3 class="font-display font-black text-xl mb-2">What-to-do-next, always</h3>
+          <p class="text-slate-600 leading-relaxed">
+            The tracker always surfaces the single most important next action — so a busy parent
+            with 20 minutes between naps knows exactly where to pick up.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================== HOW IT WORKS =================== -->
+  <section class="py-20 bg-slate-900 text-white">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <h2 class="font-display text-3xl sm:text-5xl font-black tracking-tight text-center">
+        Three steps. Start to card.
+      </h2>
+      <div class="mt-14 grid md:grid-cols-3 gap-8">
+
+        <div>
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 rounded-full bg-saffron-500 text-white flex items-center justify-center font-black">1</div>
+            <div class="h-px bg-saffron-500/40 flex-1"></div>
+          </div>
+          <h3 class="font-display font-black text-xl mb-2">Sign in. Pick your consulate.</h3>
+          <p class="text-slate-300 text-sm leading-relaxed">
+            We tailor the checklist to your jurisdiction — SF, NYC, Houston, Chicago, Atlanta, or DC.
+            Fees, BLS center, and Part B are all pre-filled for your region.
+          </p>
+        </div>
+
+        <div>
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 rounded-full bg-saffron-500 text-white flex items-center justify-center font-black">2</div>
+            <div class="h-px bg-saffron-500/40 flex-1"></div>
+          </div>
+          <h3 class="font-display font-black text-xl mb-2">Work the checklist.</h3>
+          <p class="text-slate-300 text-sm leading-relaxed">
+            Check items as you finish them. Upload docs straight to your Drive.
+            Add notes (notary's name, apostille tracking number, BLS reference) for your future self.
+          </p>
+        </div>
+
+        <div>
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 rounded-full bg-saffron-500 text-white flex items-center justify-center font-black">3</div>
+            <div class="h-px bg-saffron-500/40 flex-1"></div>
+          </div>
+          <h3 class="font-display font-black text-xl mb-2">Submit. Track. Verify.</h3>
+          <p class="text-slate-300 text-sm leading-relaxed">
+            When your OCI card arrives, we walk you through the last-mile: verify every printed field,
+            and set your re-issuance reminder for the right age milestone.
+          </p>
+        </div>
+
+      </div>
+      <div class="mt-14 text-center">
+        <a href="checklist.html" class="inline-flex items-center gap-2 bg-saffron-500 hover:bg-saffron-600 text-white font-semibold px-6 py-3 rounded-xl transition">
+          Start my checklist
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================== TRUST / SECURITY =================== -->
+  <section class="py-20">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6">
+      <div class="rounded-3xl border border-slate-200 p-10 bg-white shadow-xl shadow-slate-900/5">
+        <div class="flex flex-col md:flex-row items-start gap-8">
+          <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+            <i data-lucide="shield-check" class="w-7 h-7"></i>
+          </div>
+          <div>
+            <h2 class="font-display text-2xl sm:text-3xl font-black">A note on privacy</h2>
+            <p class="mt-3 text-slate-600 leading-relaxed">
+              Your OCI packet contains sensitive documents — a child's birth certificate, passport scans,
+              address proof. We take this seriously.
+            </p>
+            <ul class="mt-5 space-y-3 text-slate-700">
+              <li class="flex items-start gap-3">
+                <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600 mt-0.5 shrink-0"></i>
+                <span><strong>Your documents stay in YOUR Google Drive.</strong> We use the <code class="text-xs bg-slate-100 px-1.5 py-0.5 rounded">drive.file</code> scope — we can only see files you create or open with Sahi OCI. Nothing else.</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600 mt-0.5 shrink-0"></i>
+                <span><strong>Your checklist is yours alone.</strong> Firestore security rules guarantee only the signed-in user can read or write their own progress.</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600 mt-0.5 shrink-0"></i>
+                <span><strong>No analytics, no third-party trackers.</strong> HTTPS everywhere. A strict Content-Security-Policy on every page.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================== FOOTER =================== -->
+  <footer class="border-t border-slate-200 bg-slate-50">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10 grid sm:grid-cols-3 gap-6 text-sm">
+      <div>
+        <div class="flex items-center gap-2 mb-3">
+          <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-white font-black">S</span>
+          <span class="font-bold text-lg">Sahi <span class="text-amber-600">OCI</span></span>
+        </div>
+        <p class="text-slate-500 leading-relaxed">
+          Built for the US diaspora filing OCI applications for their US-born children.
+          Not affiliated with the Government of India, BLS International, or any consulate.
+        </p>
+      </div>
+      <div>
+        <h4 class="font-semibold text-slate-900 mb-2">Navigate</h4>
+        <ul class="space-y-1.5 text-slate-600">
+          <li><a href="guide.html" class="hover:text-saffron-700">Guide</a></li>
+          <li><a href="checklist.html" class="hover:text-saffron-700">Checklist</a></li>
+          <li><a href="tracker.html" class="hover:text-saffron-700">Tracker</a></li>
+          <li><a href="resources.html" class="hover:text-saffron-700">Resources</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="font-semibold text-slate-900 mb-2">Official references</h4>
+        <ul class="space-y-1.5 text-slate-600">
+          <li><a href="https://ociservices.gov.in/" class="hover:text-saffron-700" target="_blank" rel="noopener noreferrer">OCI Services portal</a></li>
+          <li><a href="https://blsindia-usa.com/" class="hover:text-saffron-700" target="_blank" rel="noopener noreferrer">BLS International USA</a></li>
+          <li><a href="https://www.mea.gov.in/" class="hover:text-saffron-700" target="_blank" rel="noopener noreferrer">Ministry of External Affairs</a></li>
+          <li><a href="https://www.nass.org/can-I/apostille-authentication-certificate" class="hover:text-saffron-700" target="_blank" rel="noopener noreferrer">State apostille offices</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Sources & Inspiration -->
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 pb-6">
+      <div class="border-t border-slate-200 pt-6">
+        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
+          Sources &amp; Inspiration
+        </p>
+        <p class="text-sm text-slate-600 leading-relaxed max-w-3xl">
+          Most of what we know about filing an OCI for a US-born minor comes from a generous,
+          detail-rich post by
+          <a href="https://www.aplacecalledhere.com/oci-card-for-us-born-minors/"
+             target="_blank" rel="noopener noreferrer"
+             class="text-saffron-700 font-medium hover:underline">
+            A Place Called Here — "OCI Card for US-Born Minors"
+          </a>.
+          Their lived experience filled in gaps the official sites leave open. If this tool
+          helped you, please give them a read too.
+        </p>
+      </div>
+    </div>
+
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 pb-8 text-xs text-slate-400">
+      © <span id="year"></span> Sahi OCI • Not legal advice. Always verify current requirements with your consulate.
+    </div>
+  </footer>
+
+  <script type="module" src="firebase-config.js"></script>
+  <script type="module" src="app.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script type="module">
+    import { initAuthState } from "./app.js";
+    initAuthState({ required: false });
+    lucide.createIcons();
+    document.getElementById("year").textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>

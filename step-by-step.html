@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>OCI Guide for US-Born Minors</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        background: #0b1220;
+        color: #e8eefc;
+    }
+
+    header {
+        background: linear-gradient(90deg, #1e3c72, #2a5298);
+        padding: 20px;
+        text-align: center;
+    }
+
+    header h1 {
+        margin: 0;
+        font-size: 24px;
+    }
+
+    .container {
+        display: flex;
+        max-width: 1200px;
+        margin: auto;
+    }
+
+    .sidebar {
+        width: 30%;
+        background: #111a2e;
+        padding: 20px;
+        height: 100vh;
+        overflow-y: auto;
+        position: sticky;
+        top: 0;
+    }
+
+    .content {
+        width: 70%;
+        padding: 20px;
+    }
+
+    h2 {
+        border-bottom: 1px solid #2c3e66;
+        padding-bottom: 5px;
+    }
+
+    .card {
+        background: #16213a;
+        padding: 15px;
+        margin-bottom: 15px;
+        border-radius: 10px;
+    }
+
+    .checklist-item {
+        display: flex;
+        align-items: center;
+        margin: 8px 0;
+    }
+
+    input[type="checkbox"] {
+        transform: scale(1.2);
+        margin-right: 10px;
+    }
+
+    .progress {
+        background: #1a2742;
+        border-radius: 20px;
+        overflow: hidden;
+        margin: 10px 0;
+    }
+
+    .progress-bar {
+        height: 10px;
+        background: #4caf50;
+        width: 0%;
+    }
+
+    .section {
+        margin-bottom: 20px;
+    }
+
+    button {
+        background: #4caf50;
+        border: none;
+        padding: 10px;
+        color: white;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background: #45a049;
+    }
+
+    .small {
+        font-size: 13px;
+        opacity: 0.8;
+    }
+
+    .tag {
+        display: inline-block;
+        padding: 3px 8px;
+        background: #2a3b66;
+        border-radius: 5px;
+        font-size: 12px;
+        margin: 2px;
+    }
+
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>🛂 OCI Guide for US-Born Minors</h1>
+    <p class="small">Complete Step-by-Step Application System + Checklist Tracker</p>
+</header>
+
+<div class="container">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+        <h3>📊 Progress Tracker</h3>
+        <div class="progress">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <p id="progressText">0% completed</p>
+
+        <button onclick="resetChecklist()">Reset Checklist</button>
+
+        <hr>
+
+        <h3>Quick Navigation</h3>
+        <p class="tag">Eligibility</p>
+        <p class="tag">Documents</p>
+        <p class="tag">Apostille</p>
+        <p class="tag">VFS</p>
+        <p class="tag">Submission</p>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content">
+
+        <div class="card">
+            <h2>1. Introduction</h2>
+            <p>OCI (Overseas Citizen of India) allows lifelong visa-free travel to India for eligible foreign nationals of Indian origin.</p>
+        </div>
+
+        <div class="card">
+            <h2>2. Eligibility</h2>
+            <p>US-born minor is eligible if at least one parent is Indian citizen or OCI holder.</p>
+        </div>
+
+        <div class="card">
+            <h2>3. Critical Preparation</h2>
+            <ul>
+                <li>US Passport</li>
+                <li>Birth Certificate (Apostilled)</li>
+                <li>Passport Photo (OCI format)</li>
+                <li>Parent Indian/OCI documents</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2>4. Document Checklist</h2>
+
+            <h4>👶 Child Documents</h4>
+            <div class="checklist-item"><input type="checkbox" class="check"> Passport copy</div>
+            <div class="checklist-item"><input type="checkbox" class="check"> Birth certificate (apostilled)</div>
+            <div class="checklist-item"><input type="checkbox" class="check"> Photo</div>
+            <div class="checklist-item"><input type="checkbox" class="check"> Thumb impression</div>
+
+            <h4>👨‍👩‍👧 Parent Documents</h4>
+            <div class="checklist-item"><input type="checkbox" class="check"> Indian/OCI passport</div>
+            <div class="checklist-item"><input type="checkbox" class="check"> US passport (if applicable)</div>
+            <div class="checklist-item"><input type="checkbox" class="check"> Marriage certificate (if needed)</div>
+
+            <h4>📎 Supporting Documents</h4>
+            <div class="checklist-item"><input type="checkbox" class="check"> Address proof</div>
+            <div class="checklist-item"><input type="checkbox" class="check"> Name mismatch affidavit</div>
+        </div>
+
+        <div class="card">
+            <h2>5. OCI Application Steps</h2>
+            <ol>
+                <li>Fill form on ociservices.gov.in</li>
+                <li>Upload documents</li>
+                <li>Register on VFS</li>
+                <li>Pay fees</li>
+                <li>Prepare physical package</li>
+                <li>Courier submission</li>
+                <li>Track status</li>
+                <li>Receive OCI card</li>
+            </ol>
+        </div>
+
+        <div class="card">
+            <h2>6. Apostille Guide</h2>
+            <p>US birth certificate must be apostilled from Secretary of State office.</p>
+        </div>
+
+        <div class="card">
+            <h2>7. Common Mistakes</h2>
+            <ul>
+                <li>Name mismatch across documents</li>
+                <li>Blurry scanned copies</li>
+                <li>Missing apostille</li>
+                <li>Incorrect photo format</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2>8. Interactive Completion</h2>
+            <p>Tick items to track your progress automatically.</p>
+        </div>
+
+    </div>
+</div>
+
+<script>
+const checkboxes = document.querySelectorAll(".check");
+
+function updateProgress() {
+    let total = checkboxes.length;
+    let checked = 0;
+
+    checkboxes.forEach(cb => {
+        if (cb.checked) checked++;
+    });
+
+    let percent = Math.round((checked / total) * 100);
+
+    document.getElementById("progressBar").style.width = percent + "%";
+    document.getElementById("progressText").innerText = percent + "% completed";
+
+    localStorage.setItem("oci_progress", percent);
+
+    checkboxes.forEach((cb, i) => {
+        localStorage.setItem("oci_cb_" + i, cb.checked);
+    });
+}
+
+checkboxes.forEach((cb, i) => {
+    cb.addEventListener("change", updateProgress);
+
+    if (localStorage.getItem("oci_cb_" + i) === "true") {
+        cb.checked = true;
+    }
+});
+
+function resetChecklist() {
+    checkboxes.forEach((cb, i) => {
+        cb.checked = false;
+        localStorage.setItem("oci_cb_" + i, false);
+    });
+
+    updateProgress();
+}
+
+window.onload = updateProgress;
+</script>
+
+</body>
+</html>

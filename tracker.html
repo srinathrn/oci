@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Tracker — Sahi OCI</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Your OCI application dashboard — progress, next action, timeline, and document vault." />
+
+  <meta http-equiv="Content-Security-Policy" content="
+    default-src 'self';
+    script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://www.gstatic.com https://apis.google.com https://accounts.google.com https://unpkg.com;
+    style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
+    font-src  https://fonts.gstatic.com;
+    img-src   'self' data: https:;
+    connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://accounts.google.com wss://*.firebaseio.com;
+    frame-src  https://*.firebaseapp.com https://accounts.google.com;
+  " />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { theme: { extend: {
+      fontFamily: {
+        sans: ['Inter','ui-sans-serif','system-ui'],
+        display: ['Fraunces','Georgia','serif']
+      },
+      colors: {
+        saffron: { 50:'#FFF7ED',100:'#FFEDD5',200:'#FED7AA',300:'#FDBA74',400:'#FB923C',500:'#F97316',600:'#EA580C',700:'#C2410C',800:'#9A3412',900:'#7C2D12' },
+        navy:    { 50:'#EFF2FB',100:'#DCE3F5',500:'#3B5BA9',700:'#1E3A8A',800:'#172554',900:'#0F172A' }
+      }
+    } } };
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="font-sans antialiased bg-slate-50 text-slate-900 min-h-screen">
+
+  <nav id="sahi-nav" class="bg-white/90 backdrop-blur border-b border-slate-200 sticky top-0 z-40"></nav>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+
+    <header class="mb-8">
+      <p class="text-saffron-700 font-semibold text-sm tracking-wide mb-2">YOUR DASHBOARD</p>
+      <h1 class="font-display font-black text-3xl sm:text-4xl tracking-tight">
+        Where you are, <span id="user-name-chip"></span>
+      </h1>
+      <p class="mt-2 text-slate-600">A bird's-eye view of your OCI journey.</p>
+    </header>
+
+    <!-- Top row: overall % + next action -->
+    <div class="grid lg:grid-cols-3 gap-5 mb-6">
+
+      <!-- Overall progress -->
+      <div class="lg:col-span-1 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Overall</p>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="overall-pct" class="text-5xl font-black text-slate-900">0</span>
+          <span class="text-2xl text-slate-400 font-bold">%</span>
+        </div>
+        <div class="mt-3 h-2 bg-slate-100 rounded-full overflow-hidden">
+          <div id="overall-bar" class="sahi-progress-fill h-full bg-gradient-to-r from-saffron-400 to-saffron-600" style="width:0%"></div>
+        </div>
+        <p class="mt-3 text-sm text-slate-500">
+          <span id="overall-done">0</span> of <span id="overall-total">0</span> steps complete
+        </p>
+      </div>
+
+      <!-- Next action -->
+      <div class="lg:col-span-2 bg-gradient-to-br from-saffron-500 to-orange-600 text-white rounded-2xl p-6 shadow-lg shadow-orange-500/20">
+        <div class="flex items-center gap-2 mb-3 text-saffron-100 text-xs font-semibold uppercase tracking-wider">
+          <i data-lucide="compass" class="w-4 h-4"></i>
+          Do this next
+        </div>
+        <div id="next-action">
+          <div class="sahi-skeleton h-6 w-2/3 mb-3 bg-white/20"></div>
+          <div class="sahi-skeleton h-4 w-1/2 bg-white/20"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phase cards -->
+    <section class="mb-8">
+      <h2 class="font-display text-xl font-black mb-4">Phase-by-phase</h2>
+      <div id="phase-cards" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- populated by JS -->
+      </div>
+    </section>
+
+    <!-- Timeline + Document vault -->
+    <div class="grid lg:grid-cols-2 gap-6 mb-8">
+
+      <!-- Timeline -->
+      <section class="bg-white rounded-2xl border border-slate-200 p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="font-display text-xl font-black">Estimated completion</h2>
+          <i data-lucide="calendar" class="w-5 h-5 text-slate-400"></i>
+        </div>
+        <div id="timeline-content">
+          <div class="sahi-skeleton h-5 w-2/3 mb-2"></div>
+          <div class="sahi-skeleton h-4 w-1/2"></div>
+        </div>
+      </section>
+
+      <!-- Doc vault -->
+      <section class="bg-white rounded-2xl border border-slate-200 p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="font-display text-xl font-black">Document vault</h2>
+          <i data-lucide="folder" class="w-5 h-5 text-slate-400"></i>
+        </div>
+        <div id="doc-vault">
+          <div class="sahi-skeleton h-5 w-full mb-2"></div>
+          <div class="sahi-skeleton h-5 w-2/3"></div>
+        </div>
+      </section>
+    </div>
+
+  </main>
+
+  <!-- ================= Attribution footer ================= -->
+  <footer class="border-t border-slate-200 bg-slate-50 mt-16">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10">
+      <div class="grid md:grid-cols-2 gap-8">
+        <div>
+          <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
+            Sources &amp; Inspiration
+          </p>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Most of what we know about filing an OCI for a US-born minor comes from a generous,
+            detail-rich post by
+            <a href="https://www.aplacecalledhere.com/oci-card-for-us-born-minors/"
+               target="_blank" rel="noopener noreferrer"
+               class="text-saffron-700 font-medium hover:underline">
+              A Place Called Here — "OCI Card for US-Born Minors"
+            </a>.
+            Their lived experience filled in gaps the official sites leave open. If this tool
+            helped you, please give them a read too.
+          </p>
+        </div>
+        <div class="text-sm text-slate-500 md:text-right">
+          <p>© <span id="year"></span> Sahi OCI — a personal, non-official tool.</p>
+          <p class="mt-1">Not affiliated with the Government of India, BLS, or any consulate.</p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="firebase-config.js"></script>
+  <script type="module" src="app.js"></script>
+  <script type="module" src="checklist-data.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script type="module">
+    import { initAuthState, fetchProgressMap, escapeHtml, toast } from "./app.js";
+    import {
+      CHECKLIST, PHASES, computeProgress, nextAction, itemsByPhase
+    } from "./checklist-data.js";
+
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    initAuthState({
+      required: true,
+      onUser: async (user) => {
+        if (!user) return;
+        document.getElementById("user-name-chip").textContent =
+          (user.displayName || user.email || "").split(" ")[0] + ".";
+        try {
+          const progressMap = await fetchProgressMap(user.uid);
+          renderAll(progressMap);
+        } catch (err) {
+          console.error(err);
+          toast("Couldn't load your tracker — try reloading.", "error");
+        }
+      }
+    });
+
+    function renderAll(progressMap) {
+      renderOverall(progressMap);
+      renderNext(progressMap);
+      renderPhaseCards(progressMap);
+      renderTimeline(progressMap);
+      renderDocVault(progressMap);
+      lucide.createIcons();
+    }
+
+    function renderOverall(progressMap) {
+      const { overall, done, total } = computeProgress(progressMap);
+      document.getElementById("overall-pct").textContent = overall;
+      document.getElementById("overall-done").textContent = done;
+      document.getElementById("overall-total").textContent = total;
+      document.getElementById("overall-bar").style.width = overall + "%";
+    }
+
+    function renderNext(progressMap) {
+      const next = nextAction(progressMap);
+      const el = document.getElementById("next-action");
+      if (!next) {
+        el.innerHTML = `
+          <h3 class="font-display font-black text-2xl mb-2">You're all done! 🎉</h3>
+          <p class="text-saffron-50">Nothing left to do on the checklist. If your application is still
+            in review, monitor status and verify your card the moment it arrives.</p>`;
+        return;
+      }
+      const phase = PHASES.find(p => p.id === next.phase);
+      el.innerHTML = `
+        <h3 class="font-display font-black text-2xl leading-tight">${escapeHtml(next.title)}</h3>
+        <p class="text-saffron-50 text-sm mt-1.5">${escapeHtml(next.summary)}</p>
+        <div class="mt-4 flex items-center gap-3 text-sm">
+          <span class="px-2 py-1 rounded-md bg-white/15 text-white font-medium">Phase ${phase.id}: ${escapeHtml(phase.title)}</span>
+          <a href="checklist.html#${next.id}" class="inline-flex items-center gap-1 font-semibold hover:underline">
+            Open this step <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </a>
+        </div>`;
+    }
+
+    function renderPhaseCards(progressMap) {
+      const { byPhase } = computeProgress(progressMap);
+      const container = document.getElementById("phase-cards");
+      container.innerHTML = PHASES.map(phase => {
+        const { total, done, pct } = byPhase[phase.id];
+        const items = itemsByPhase(phase.id);
+        const blocked = items.filter(i => progressMap[i.id]?.status === "blocked").length;
+        const inProg  = items.filter(i => progressMap[i.id]?.status === "in_progress").length;
+
+        let stateLabel = "Not started", stateColor = "bg-slate-100 text-slate-600";
+        if (pct === 100) { stateLabel = "Complete"; stateColor = "bg-emerald-100 text-emerald-700"; }
+        else if (pct > 0) { stateLabel = "In progress"; stateColor = "bg-sky-100 text-sky-700"; }
+        if (blocked > 0) { stateLabel = `${blocked} blocked`; stateColor = "bg-rose-100 text-rose-700"; }
+
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 sahi-lift">
+            <div class="flex items-center gap-3 mb-3">
+              <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-saffron-400 to-saffron-600 text-white flex items-center justify-center font-black">
+                ${phase.id}
+              </div>
+              <div class="flex-1 min-w-0">
+                <p class="font-bold text-slate-900 leading-tight">${escapeHtml(phase.title)}</p>
+              </div>
+              <span class="sahi-badge ${stateColor}">${stateLabel}</span>
+            </div>
+            <div class="h-2 bg-slate-100 rounded-full overflow-hidden mb-2">
+              <div class="h-full sahi-progress-fill bg-saffron-500" style="width:${pct}%"></div>
+            </div>
+            <div class="flex items-center justify-between text-xs text-slate-500">
+              <span>${done}/${total} steps</span>
+              <span>${pct}%</span>
+            </div>
+            ${inProg > 0 ? `<p class="mt-2 text-xs text-sky-700">${inProg} in progress</p>` : ""}
+          </div>`;
+      }).join("");
+    }
+
+    /**
+     * A rough "estimated completion date" calculation.
+     * - We estimate each item's remaining work using its estimateMins.
+     * - We assume the user can do 60 minutes of OCI work per weekday.
+     * - Phases 3 and 5 have inherent waiting time (apostille mail + consulate processing)
+     *   which is baked in as calendar days, not user-work time.
+     */
+    function renderTimeline(progressMap) {
+      const remaining = CHECKLIST.filter(i => progressMap[i.id]?.status !== "done");
+      const totalMins = remaining.reduce((s, i) => s + (i.estimateMins || 15), 0);
+
+      // Calendar-wait adjustments for async phases:
+      const apostilleRemaining = remaining.some(i => i.phase === 3);
+      const consulateRemaining = remaining.some(i => i.phase === 5);
+      const asyncDays =
+        (apostilleRemaining ? 14 : 0) +   // typical apostille mail-in round-trip
+        (consulateRemaining ? 45 : 0);    // typical consulate processing
+
+      const workDays = Math.ceil(totalMins / 60);  // 60 min/day assumption
+      const calendarDays = workDays * 1.4 + asyncDays;
+      const eta = new Date(Date.now() + calendarDays * 24 * 3600 * 1000);
+      const fmt = eta.toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" });
+
+      const stepsLeft = remaining.length;
+      document.getElementById("timeline-content").innerHTML = `
+        <p class="text-3xl font-display font-black text-slate-900">${fmt}</p>
+        <p class="mt-2 text-sm text-slate-600">
+          Rough estimate based on <strong>${stepsLeft}</strong> remaining steps,
+          about <strong>1 hour of OCI work per weekday</strong>,
+          and typical apostille + consulate processing times.
+        </p>
+        <p class="mt-3 text-xs text-slate-400">
+          This is a guideline, not a guarantee. Apostille mail times and consulate processing
+          are the biggest variables.
+        </p>`;
+    }
+
+    function renderDocVault(progressMap) {
+      const uploaded = CHECKLIST
+        .map(item => ({ item, prog: progressMap[item.id] }))
+        .filter(x => x.prog?.driveFileUrl);
+
+      const el = document.getElementById("doc-vault");
+      if (!uploaded.length) {
+        el.innerHTML = `
+          <div class="text-center py-8">
+            <div class="w-14 h-14 rounded-2xl bg-slate-100 mx-auto mb-3 flex items-center justify-center">
+              <i data-lucide="folder-open" class="w-7 h-7 text-slate-400"></i>
+            </div>
+            <p class="text-slate-600 font-medium">No documents yet</p>
+            <p class="text-sm text-slate-400 mt-1">Upload documents from the checklist — they'll appear here.</p>
+          </div>`;
+        return;
+      }
+
+      el.innerHTML = `
+        <ul class="divide-y divide-slate-100">
+          ${uploaded.map(({ item, prog }) => `
+            <li class="py-3 flex items-center gap-3">
+              <i data-lucide="file-text" class="w-5 h-5 text-slate-400 shrink-0"></i>
+              <div class="flex-1 min-w-0">
+                <p class="font-medium text-slate-900 text-sm truncate">${escapeHtml(item.title)}</p>
+                <p class="text-xs text-slate-500 truncate">${escapeHtml(prog.driveFileName || "")}</p>
+              </div>
+              <a href="${escapeHtml(prog.driveFileUrl)}" target="_blank" rel="noopener"
+                class="text-sm text-saffron-700 hover:underline font-medium shrink-0 inline-flex items-center gap-1">
+                Open <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+              </a>
+            </li>`).join("")}
+        </ul>`;
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,968 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Checklist — Sahi OCI</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Your execution-ordered OCI checklist — every step grouped by when you actually do it, with notes, Drive uploads, and auto-save." />
+
+  <meta http-equiv="Content-Security-Policy" content="
+    default-src 'self';
+    script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://www.gstatic.com https://apis.google.com https://accounts.google.com https://unpkg.com;
+    style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
+    font-src  https://fonts.gstatic.com;
+    img-src   'self' data: https:;
+    connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://accounts.google.com wss://*.firebaseio.com;
+    frame-src  https://*.firebaseapp.com https://accounts.google.com;
+  " />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { theme: { extend: {
+      fontFamily: {
+        sans: ['Inter','ui-sans-serif','system-ui'],
+        display: ['Fraunces','Georgia','serif']
+      },
+      colors: {
+        saffron: { 50:'#FFF7ED',100:'#FFEDD5',200:'#FED7AA',300:'#FDBA74',400:'#FB923C',500:'#F97316',600:'#EA580C',700:'#C2410C',800:'#9A3412',900:'#7C2D12' },
+        navy:    { 50:'#EFF2FB',100:'#DCE3F5',500:'#3B5BA9',700:'#1E3A8A',800:'#172554',900:'#0F172A' }
+      }
+    } } };
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+
+  <style>
+    /* --- Sidebar-specific flourishes --- */
+    .sidebar-item {
+      display: flex; align-items: flex-start; gap: 0.5rem;
+      padding: 0.4rem 0.6rem;
+      border-radius: 0.5rem;
+      font-size: 0.78rem;
+      line-height: 1.2;
+      color: #334155;
+      cursor: pointer;
+      transition: background 120ms ease;
+      border: 1px solid transparent;
+    }
+    .sidebar-item:hover       { background: #F8FAFC; }
+    .sidebar-item.is-active   { background: #FFEDD5; border-color: #FDBA74; color: #9A3412; font-weight: 600; }
+    .sidebar-item.is-done     { color: #94A3B8; text-decoration: line-through; }
+    .sidebar-item.is-locked   { color: #94A3B8; opacity: 0.75; }
+    .sidebar-item .tick       { flex-shrink: 0; margin-top: 2px; }
+    .phase-chevron            { transition: transform 180ms ease; }
+    .phase-collapsed .phase-chevron { transform: rotate(-90deg); }
+    .phase-collapsed .phase-items   { display: none; }
+
+    /* Mobile drawer */
+    .drawer-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      opacity: 0; pointer-events: none;
+      transition: opacity 220ms ease;
+      z-index: 60;
+    }
+    .drawer-backdrop.is-open { opacity: 1; pointer-events: auto; }
+    .drawer-sheet {
+      position: fixed; left: 0; right: 0; bottom: 0;
+      background: white;
+      border-top-left-radius: 1.25rem; border-top-right-radius: 1.25rem;
+      max-height: 80vh; overflow-y: auto;
+      transform: translateY(100%);
+      transition: transform 260ms cubic-bezier(.2,.9,.3,1);
+      z-index: 61;
+      box-shadow: 0 -10px 30px -10px rgba(15,23,42,.25);
+    }
+    .drawer-sheet.is-open { transform: translateY(0%); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(15,23,42,0.55);
+      z-index: 70;
+      display: none;
+      align-items: center; justify-content: center;
+      padding: 1rem;
+    }
+    .modal-backdrop.is-open { display: flex; }
+    .modal-card {
+      background: white; border-radius: 1rem;
+      width: 100%; max-width: 480px;
+      padding: 1.5rem;
+      box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+    }
+
+    /* Bridge badges */
+    .bridge-badge {
+      display: inline-flex; align-items: center; gap: 0.25rem;
+      padding: 0.15rem 0.55rem;
+      border-radius: 9999px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      background: #ECFDF5;
+      color: #065F46;
+      border: 1px solid #A7F3D0;
+    }
+    .bridge-badge .bridge-tick { width: 0.7rem; height: 0.7rem; }
+  </style>
+</head>
+<body class="font-sans antialiased bg-slate-50 text-slate-900 min-h-screen">
+
+  <nav id="sahi-nav" class="bg-white/90 backdrop-blur border-b border-slate-200 sticky top-0 z-40"></nav>
+
+  <!-- Two-column layout: content + sticky sidebar. -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10 lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-8">
+
+    <main class="min-w-0">
+
+      <!-- Page header -->
+      <header class="mb-8">
+        <div class="flex items-start justify-between flex-wrap gap-4">
+          <div>
+            <p class="text-saffron-700 font-semibold text-sm tracking-wide mb-2">YOUR CHECKLIST</p>
+            <h1 class="font-display font-black text-3xl sm:text-4xl tracking-tight">
+              Let's get this card.
+            </h1>
+            <p class="mt-2 text-slate-600 max-w-xl">
+              Organized by <strong>when you'll actually do each step</strong>, not by topic.
+              Notes and uploads save automatically.
+            </p>
+          </div>
+
+          <!-- Drive widget (Connect + Folder picker) -->
+          <div id="drive-widget" class="shrink-0 flex flex-col items-end gap-2"></div>
+        </div>
+
+        <!-- Progress card -->
+        <div class="mt-6 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Overall progress</p>
+              <p class="text-3xl font-black text-slate-900">
+                <span id="progress-pct">0</span><span class="text-slate-400 text-xl">%</span>
+              </p>
+            </div>
+            <div class="text-right text-sm text-slate-600">
+              <p><span id="progress-done">0</span> of <span id="progress-total">0</span> steps</p>
+              <p class="text-xs text-slate-400">Auto-saves as you go</p>
+            </div>
+          </div>
+          <div class="h-2.5 bg-slate-100 rounded-full overflow-hidden">
+            <div id="progress-bar" class="sahi-progress-fill h-full bg-gradient-to-r from-saffron-400 to-saffron-600" style="width: 0%"></div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Checklist container -->
+      <div id="checklist-root">
+        <!-- Skeleton loading -->
+        <div class="space-y-4" id="skeleton">
+          <div class="sahi-skeleton h-24"></div>
+          <div class="sahi-skeleton h-24"></div>
+          <div class="sahi-skeleton h-24"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Sticky sidebar (desktop only) -->
+    <aside class="hidden lg:block relative">
+      <div class="sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto sahi-scroll
+                  bg-white border border-slate-200 rounded-2xl shadow-sm"
+           id="sidebar-panel">
+        <div class="p-4 border-b border-slate-100">
+          <div class="flex items-center justify-between">
+            <p class="text-[0.7rem] font-semibold text-slate-500 uppercase tracking-wider">
+              Checklist map
+            </p>
+            <span id="sidebar-counter" class="text-xs font-semibold text-slate-500">0/0</span>
+          </div>
+          <div class="mt-2 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+            <div id="sidebar-bar" class="h-full bg-saffron-500 sahi-progress-fill" style="width:0%"></div>
+          </div>
+        </div>
+        <nav id="sidebar-phases" class="p-2"></nav>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Mobile floating button (only on small screens) -->
+  <button id="drawer-trigger"
+    class="lg:hidden fixed bottom-4 right-4 z-50 inline-flex items-center gap-2
+           bg-saffron-600 text-white px-4 py-3 rounded-full shadow-lg
+           hover:bg-saffron-700 transition">
+    <i data-lucide="list-checks" class="w-4 h-4"></i>
+    <span id="drawer-trigger-label" class="text-sm font-semibold">0 / 0</span>
+  </button>
+
+  <!-- Mobile bottom-sheet drawer -->
+  <div id="drawer-backdrop" class="drawer-backdrop lg:hidden" aria-hidden="true"></div>
+  <div id="drawer-sheet" class="drawer-sheet lg:hidden" role="dialog" aria-label="Checklist map">
+    <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+      <div>
+        <p class="text-[0.7rem] font-semibold text-slate-500 uppercase tracking-wider">Checklist map</p>
+        <p class="mt-1 text-sm text-slate-700">
+          <span id="drawer-counter">0 / 0</span> complete
+        </p>
+      </div>
+      <button id="drawer-close" class="p-2 rounded-lg hover:bg-slate-100" aria-label="Close">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+    <nav id="drawer-phases" class="p-2 pb-8"></nav>
+  </div>
+
+  <!-- Drive folder picker modal -->
+  <div id="folder-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Choose Drive folder">
+    <div class="modal-card">
+      <div class="flex items-start justify-between mb-3">
+        <div>
+          <h3 class="font-display font-black text-xl">Google Drive folder</h3>
+          <p class="text-sm text-slate-500 mt-1">
+            Where Sahi OCI saves your uploaded documents.
+          </p>
+        </div>
+        <button id="folder-modal-close" class="p-1 rounded-lg hover:bg-slate-100" aria-label="Close">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <label for="folder-name-input" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">
+            Folder name
+          </label>
+          <input id="folder-name-input" type="text" maxlength="120"
+            class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm"
+            placeholder="OCI Made Easy Documents" />
+          <p class="text-xs text-slate-500 mt-1">
+            We'll create this folder at the root of your Drive if it doesn't already exist.
+          </p>
+        </div>
+
+        <details class="rounded-lg border border-slate-200 p-3">
+          <summary class="text-sm font-medium text-slate-700 cursor-pointer">
+            Advanced: paste a Drive folder URL
+          </summary>
+          <div class="mt-3">
+            <input id="folder-url-input" type="text"
+              class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm"
+              placeholder="https://drive.google.com/drive/folders/…" />
+            <p class="text-xs text-slate-500 mt-1">
+              Because we use the narrow <code>drive.file</code> scope, we can only access folders
+              our app has previously created. If a pasted folder isn't reachable, try the folder-name
+              option above instead.
+            </p>
+          </div>
+        </details>
+
+        <div id="folder-modal-msg" class="text-sm"></div>
+      </div>
+
+      <div class="mt-5 flex items-center justify-end gap-2">
+        <button id="folder-modal-cancel"
+          class="px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">
+          Cancel
+        </button>
+        <button id="folder-modal-save"
+          class="px-4 py-2 rounded-lg text-sm font-semibold bg-saffron-600 text-white hover:bg-saffron-700">
+          Save folder
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= Attribution footer ================= -->
+  <footer class="border-t border-slate-200 bg-slate-50 mt-16">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10">
+      <div class="grid md:grid-cols-2 gap-8">
+        <div>
+          <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
+            Sources &amp; Inspiration
+          </p>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Most of what we know about filing an OCI for a US-born minor comes from a generous,
+            detail-rich post by
+            <a href="https://www.aplacecalledhere.com/oci-card-for-us-born-minors/"
+               target="_blank" rel="noopener noreferrer"
+               class="text-saffron-700 font-medium hover:underline">
+              A Place Called Here — "OCI Card for US-Born Minors"
+            </a>.
+            Their lived experience filled in gaps the official sites leave open. If this tool
+            helped you, please give them a read too.
+          </p>
+        </div>
+        <div class="text-sm text-slate-500 md:text-right">
+          <p>© <span id="year"></span> Sahi OCI — a personal, non-official tool.</p>
+          <p class="mt-1">Not affiliated with the Government of India, BLS, or any consulate.</p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="firebase-config.js"></script>
+  <script type="module" src="app.js"></script>
+  <script type="module" src="checklist-data.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script type="module">
+    import {
+      initAuthState, fetchProgressMap, saveChecklistItem,
+      initGoogleDrive, ensureDriveToken, uploadFileToDrive,
+      getUserProfile, setDriveFolderByName, setDriveFolderFromUrl,
+      escapeHtml, sanitizeNotes, toast, burstConfetti
+    } from "./app.js";
+    import {
+      CHECKLIST, PHASES, itemsByPhase, computeProgress,
+      isItemUnlocked, activeBridges, itemById
+    } from "./checklist-data.js";
+
+    // ------------------------------------------------------------------
+    // State
+    // ------------------------------------------------------------------
+    let currentUser = null;
+    let progressMap = {};                 // { itemId: { status, notes, ... } }
+    let userProfile = null;               // { driveFolderId, driveFolderName, ... }
+    const saveTimers = {};                // debounce timers per item for notes
+
+    const COLLAPSE_KEY = "sahi_phase_collapsed_v1";
+    const collapsedPhases = new Set(
+      JSON.parse(localStorage.getItem(COLLAPSE_KEY) || "[]")
+    );
+
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    // ------------------------------------------------------------------
+    // Init
+    // ------------------------------------------------------------------
+    initAuthState({
+      required: true,
+      onUser: async (user) => {
+        if (!user) return;
+        currentUser = user;
+        try {
+          const [progress, profile] = await Promise.all([
+            fetchProgressMap(user.uid),
+            getUserProfile(user.uid).catch(() => null)
+          ]);
+          progressMap = progress;
+          userProfile = profile || { driveFolderName: "OCI Made Easy Documents" };
+          renderAll();
+        } catch (err) {
+          console.error(err);
+          toast("Couldn't load your checklist — try reloading.", "error");
+        }
+      }
+    });
+
+    function renderAll() {
+      renderMain();
+      renderSidebar();
+      renderDriveWidget();
+      updateProgressBar();
+      lucide.createIcons();
+    }
+
+    // ------------------------------------------------------------------
+    // Rendering — shared pills
+    // ------------------------------------------------------------------
+    function statusPill(status) {
+      const map = {
+        not_started: ["Not started", "bg-slate-100 text-slate-600"],
+        in_progress: ["In progress", "bg-sky-100 text-sky-700"],
+        done:        ["Done",        "bg-emerald-100 text-emerald-700"],
+        blocked:     ["Blocked",     "bg-rose-100 text-rose-700"]
+      };
+      const [label, cls] = map[status] || map.not_started;
+      return `<span class="sahi-badge ${cls}">${label}</span>`;
+    }
+
+    function priorityPill(p) {
+      const map = {
+        critical: ["Critical",  "bg-rose-100 text-rose-700"],
+        high:     ["High",      "bg-amber-100 text-amber-800"],
+        medium:   ["Medium",    "bg-sky-100 text-sky-700"],
+        low:      ["Low",       "bg-slate-100 text-slate-600"]
+      };
+      const [label, cls] = map[p] || map.medium;
+      return `<span class="sahi-badge ${cls}">${label}</span>`;
+    }
+
+    function bridgeBadges(item) {
+      const bridges = activeBridges(item, progressMap);
+      if (!bridges.length) return "";
+      return `<div class="mt-2 flex flex-wrap gap-1.5">
+        ${bridges.map(b => `
+          <span class="bridge-badge">
+            <i data-lucide="check" class="bridge-tick"></i>
+            ${escapeHtml(b.label)}
+          </span>`).join("")}
+      </div>`;
+    }
+
+    // ------------------------------------------------------------------
+    // Main content rendering
+    // ------------------------------------------------------------------
+    function renderMain() {
+      const root = document.getElementById("checklist-root");
+      const parts = [];
+      for (const phase of PHASES) {
+        const items = itemsByPhase(phase.id);
+        parts.push(renderPhase(phase, items));
+      }
+      root.innerHTML = parts.join("");
+      bindItemEvents();
+    }
+
+    function renderPhase(phase, items) {
+      const doneCount = items.filter(i => progressMap[i.id]?.status === "done").length;
+      const pct = items.length ? Math.round((doneCount / items.length) * 100) : 0;
+      return `
+        <section id="phase-${phase.id}" class="mb-10 scroll-mt-24">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-saffron-400 to-saffron-600
+                        text-white flex items-center justify-center shadow-sm">
+              <i data-lucide="${phase.icon || 'circle'}" class="w-5 h-5"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+              <p class="text-xs font-semibold text-saffron-700 uppercase tracking-wider">
+                Phase ${phase.id} · ${escapeHtml(phase.subtitle || '')}
+              </p>
+              <h2 class="font-display text-2xl font-black leading-tight">${escapeHtml(phase.title)}</h2>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-sm font-semibold text-slate-700">${doneCount}/${items.length}</div>
+              <div class="w-20 h-1.5 bg-slate-200 rounded-full overflow-hidden mt-1">
+                <div class="h-full bg-saffron-500 sahi-progress-fill" style="width:${pct}%"></div>
+              </div>
+            </div>
+          </div>
+          ${phase.blurb ? `
+            <p class="text-sm text-slate-600 mb-5 max-w-3xl">${escapeHtml(phase.blurb)}</p>` : ""}
+          <div class="space-y-3">
+            ${items.map(renderItem).join("")}
+          </div>
+        </section>`;
+    }
+
+    function renderItem(item) {
+      const prog = progressMap[item.id] || {};
+      const status = prog.status || "not_started";
+      const unlocked = isItemUnlocked(item, progressMap);
+      const checked = status === "done";
+
+      const warnBlock = item.warning
+        ? `<div class="sahi-callout warn mt-3"><strong>Warning:</strong> ${escapeHtml(item.warning)}</div>`
+        : "";
+      const tipBlock = item.proTip
+        ? `<div class="sahi-callout tip mt-3"><strong>Pro tip:</strong> ${escapeHtml(item.proTip).replace(/\n/g, "<br/>")}</div>`
+        : "";
+      const stepsBlock = item.steps?.length
+        ? `<div class="mt-3">
+             <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Steps</p>
+             <ol class="space-y-1 text-sm text-slate-700 pl-5 list-decimal">
+               ${item.steps.map(s => `<li>${escapeHtml(s).replace(/\n/g, "<br/>")}</li>`).join("")}
+             </ol>
+           </div>`
+        : "";
+      const linksBlock = item.links?.length
+        ? `<div class="mt-3 flex flex-wrap gap-2">
+             ${item.links.map(l =>
+               `<a href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer"
+                   class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-xs text-slate-700">
+                  <i data-lucide="external-link" class="w-3 h-3"></i>
+                  ${escapeHtml(l.label)}
+                </a>`).join("")}
+           </div>`
+        : "";
+
+      const depsBlock = (!unlocked && item.dependsOn?.length)
+        ? `<div class="sahi-callout note mt-3 text-xs">
+             <div class="flex items-center gap-1.5 mb-1">
+               <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+               <strong>Locked — complete these first:</strong>
+             </div>
+             <ul class="mt-1 list-disc pl-5">
+               ${item.dependsOn.map(id => {
+                 const dep = itemById(id);
+                 return dep
+                   ? `<li><a href="#${dep.id}" class="underline">${escapeHtml(dep.title)}</a></li>`
+                   : "";
+               }).join("")}
+             </ul>
+           </div>`
+        : "";
+
+      const uploadBlock = item.needsUpload
+        ? renderUploadBlock(item, prog)
+        : "";
+
+      const estimateBlock = item.estimateMins
+        ? `<span class="inline-flex items-center gap-1 text-xs text-slate-500">
+             <i data-lucide="clock" class="w-3 h-3"></i> ~${item.estimateMins} min
+           </span>`
+        : "";
+
+      const lockIcon = !unlocked
+        ? `<i data-lucide="lock" class="w-4 h-4 text-slate-400 shrink-0" title="Locked"></i>`
+        : "";
+
+      return `
+        <article id="${item.id}"
+          class="bg-white rounded-2xl border border-slate-200 p-5 transition sahi-lift scroll-mt-24 ${!unlocked ? 'sahi-locked' : ''}"
+          data-item-id="${item.id}">
+          <div class="flex items-start gap-4">
+            <label class="shrink-0 mt-1">
+              <input type="checkbox"
+                class="sahi-check w-5 h-5 rounded border-slate-300 text-saffron-600 focus:ring-saffron-500 cursor-pointer"
+                ${checked ? "checked" : ""}
+                ${!unlocked ? "disabled" : ""}
+                data-item-id="${item.id}" />
+            </label>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-start justify-between gap-3 flex-wrap">
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center gap-2">
+                    ${lockIcon}
+                    <h3 class="font-display font-bold text-lg leading-snug ${checked ? 'line-through text-slate-400' : 'text-slate-900'}">
+                      ${escapeHtml(item.title)}
+                    </h3>
+                  </div>
+                  <p class="text-sm text-slate-500 mt-0.5">${escapeHtml(item.summary)}</p>
+                  ${bridgeBadges(item)}
+                </div>
+                <div class="flex items-center gap-2 shrink-0 flex-wrap">
+                  ${estimateBlock}
+                  ${priorityPill(item.priority)}
+                  ${statusPill(status)}
+                </div>
+              </div>
+
+              ${depsBlock}
+              ${stepsBlock}
+              ${tipBlock}
+              ${warnBlock}
+              ${linksBlock}
+
+              <div class="mt-4 grid sm:grid-cols-2 gap-3">
+                <!-- Status dropdown -->
+                <div>
+                  <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Status</label>
+                  <select class="sahi-status w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm"
+                    data-item-id="${item.id}" ${!unlocked ? "disabled" : ""}>
+                    <option value="not_started" ${status==='not_started'?'selected':''}>Not started</option>
+                    <option value="in_progress" ${status==='in_progress'?'selected':''}>In progress</option>
+                    <option value="done"        ${status==='done'?'selected':''}>Done</option>
+                    <option value="blocked"     ${status==='blocked'?'selected':''}>Blocked</option>
+                  </select>
+                </div>
+                <!-- Notes -->
+                <div>
+                  <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
+                    Notes
+                    <span class="text-slate-300 font-normal">(autosaves)</span>
+                  </label>
+                  <textarea class="sahi-notes w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm resize-y"
+                    rows="1"
+                    maxlength="4000"
+                    placeholder="Tracking number, notary name, fees paid…"
+                    data-item-id="${item.id}"
+                  >${escapeHtml(prog.notes || "")}</textarea>
+                </div>
+              </div>
+
+              ${uploadBlock}
+            </div>
+          </div>
+        </article>`;
+    }
+
+    function renderUploadBlock(item, prog) {
+      const folderName = escapeHtml(
+        userProfile?.driveFolderName || "OCI Made Easy Documents"
+      );
+      if (prog.driveFileUrl) {
+        return `
+          <div class="mt-4 flex items-center gap-3 p-3 rounded-lg bg-emerald-50 border border-emerald-200">
+            <i data-lucide="paperclip" class="w-4 h-4 text-emerald-700"></i>
+            <a href="${escapeHtml(prog.driveFileUrl)}" target="_blank" rel="noopener noreferrer"
+               class="text-sm text-emerald-900 font-medium hover:underline flex-1 truncate">
+              ${escapeHtml(prog.driveFileName || "View uploaded file")}
+            </a>
+            <button class="sahi-reupload text-xs text-emerald-700 hover:underline" data-item-id="${item.id}">
+              Replace
+            </button>
+          </div>`;
+      }
+      return `
+        <div class="mt-4">
+          <label class="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-white border border-dashed border-slate-300 hover:border-saffron-400 hover:bg-saffron-50 transition cursor-pointer text-sm">
+            <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+            Upload to Google Drive
+            <input type="file" class="sahi-upload hidden" data-item-id="${item.id}" />
+          </label>
+          <span class="ml-2 text-xs text-slate-400">
+            Goes to your "${folderName}" folder
+          </span>
+        </div>`;
+    }
+
+    // ------------------------------------------------------------------
+    // Sidebar & drawer rendering
+    // ------------------------------------------------------------------
+    function renderSidebar() {
+      const desktop = document.getElementById("sidebar-phases");
+      const mobile  = document.getElementById("drawer-phases");
+      const html = PHASES.map(renderSidebarPhase).join("");
+      desktop.innerHTML = html;
+      mobile.innerHTML  = html;
+
+      // Collapse / uncollapse
+      document.querySelectorAll("[data-sidebar-phase]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.sidebarPhase;
+          const section = btn.closest(".phase-block");
+          section.classList.toggle("phase-collapsed");
+          if (section.classList.contains("phase-collapsed")) collapsedPhases.add(id);
+          else collapsedPhases.delete(id);
+          localStorage.setItem(COLLAPSE_KEY, JSON.stringify([...collapsedPhases]));
+        });
+      });
+
+      // Item click -> smooth scroll to item and close drawer if open.
+      document.querySelectorAll(".sidebar-item").forEach(el => {
+        el.addEventListener("click", () => {
+          const id = el.dataset.itemId;
+          closeDrawer();
+          const node = document.getElementById(id);
+          if (node) node.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      });
+    }
+
+    function renderSidebarPhase(phase) {
+      const items = itemsByPhase(phase.id);
+      const doneCount = items.filter(i => progressMap[i.id]?.status === "done").length;
+      const isCollapsed = collapsedPhases.has(String(phase.id));
+
+      return `
+        <div class="phase-block ${isCollapsed ? 'phase-collapsed' : ''}">
+          <button data-sidebar-phase="${phase.id}"
+            class="w-full flex items-center gap-2 px-2 py-2 rounded-lg hover:bg-slate-50 text-left">
+            <i data-lucide="chevron-down" class="phase-chevron w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+            <i data-lucide="${phase.icon || 'circle'}" class="w-4 h-4 text-saffron-600 shrink-0"></i>
+            <span class="flex-1 min-w-0 truncate text-[0.78rem] font-semibold text-slate-700">
+              ${escapeHtml(phase.title)}
+            </span>
+            <span class="text-[0.68rem] font-semibold text-slate-400 shrink-0">
+              ${doneCount}/${items.length}
+            </span>
+          </button>
+          <div class="phase-items space-y-0.5 pl-1 pr-1 pb-2">
+            ${items.map(item => sidebarItem(item)).join("")}
+          </div>
+        </div>`;
+    }
+
+    function sidebarItem(item) {
+      const prog = progressMap[item.id] || {};
+      const isDone = prog.status === "done";
+      const unlocked = isItemUnlocked(item, progressMap);
+      const cls = [
+        "sidebar-item",
+        isDone ? "is-done" : "",
+        !unlocked ? "is-locked" : ""
+      ].filter(Boolean).join(" ");
+      const icon = isDone
+        ? `<i data-lucide="check-circle-2" class="tick w-3.5 h-3.5 text-emerald-600"></i>`
+        : (!unlocked
+            ? `<i data-lucide="lock" class="tick w-3.5 h-3.5 text-slate-400"></i>`
+            : `<i data-lucide="circle" class="tick w-3.5 h-3.5 text-slate-300"></i>`);
+      return `
+        <div class="${cls}" data-item-id="${item.id}" role="link" tabindex="0">
+          ${icon}
+          <span class="truncate">${escapeHtml(item.title)}</span>
+        </div>`;
+    }
+
+    // ------------------------------------------------------------------
+    // Progress + counters
+    // ------------------------------------------------------------------
+    function updateProgressBar() {
+      const { overall, done, total } = computeProgress(progressMap);
+      document.getElementById("progress-pct").textContent = overall;
+      document.getElementById("progress-done").textContent = done;
+      document.getElementById("progress-total").textContent = total;
+      document.getElementById("progress-bar").style.width = overall + "%";
+
+      document.getElementById("sidebar-bar").style.width = overall + "%";
+      document.getElementById("sidebar-counter").textContent = `${done}/${total}`;
+      document.getElementById("drawer-counter").textContent = `${done} / ${total}`;
+      document.getElementById("drawer-trigger-label").textContent = `${done} / ${total}`;
+    }
+
+    // ------------------------------------------------------------------
+    // Mobile drawer controls
+    // ------------------------------------------------------------------
+    const drawerBackdrop = document.getElementById("drawer-backdrop");
+    const drawerSheet    = document.getElementById("drawer-sheet");
+
+    function openDrawer() {
+      drawerBackdrop.classList.add("is-open");
+      drawerSheet.classList.add("is-open");
+    }
+    function closeDrawer() {
+      drawerBackdrop.classList.remove("is-open");
+      drawerSheet.classList.remove("is-open");
+    }
+    document.getElementById("drawer-trigger").addEventListener("click", openDrawer);
+    document.getElementById("drawer-close").addEventListener("click", closeDrawer);
+    drawerBackdrop.addEventListener("click", closeDrawer);
+
+    // ------------------------------------------------------------------
+    // Event binding on items
+    // ------------------------------------------------------------------
+    function bindItemEvents() {
+      document.querySelectorAll(".sahi-check").forEach(cb => {
+        cb.addEventListener("change", async (e) => {
+          const id = e.target.dataset.itemId;
+          const newStatus = e.target.checked ? "done" : "not_started";
+          await handleStatusChange(id, newStatus, true);
+        });
+      });
+      document.querySelectorAll(".sahi-status").forEach(sel => {
+        sel.addEventListener("change", async (e) => {
+          await handleStatusChange(e.target.dataset.itemId, e.target.value, false);
+        });
+      });
+      document.querySelectorAll(".sahi-notes").forEach(ta => {
+        ta.addEventListener("input", (e) => {
+          const id = e.target.dataset.itemId;
+          clearTimeout(saveTimers[id]);
+          saveTimers[id] = setTimeout(() => saveNotes(id, e.target.value), 650);
+        });
+      });
+      document.querySelectorAll(".sahi-upload").forEach(inp => {
+        inp.addEventListener("change", (e) => handleUpload(e));
+      });
+      document.querySelectorAll(".sahi-reupload").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          const id = e.currentTarget.dataset.itemId;
+          progressMap[id] = { ...(progressMap[id] || {}), driveFileUrl: "", driveFileId: "", driveFileName: "" };
+          renderAll();
+        });
+      });
+    }
+
+    async function handleStatusChange(itemId, newStatus, fromCheckbox) {
+      const prev = progressMap[itemId] || {};
+      progressMap[itemId] = { ...prev, status: newStatus };
+      try {
+        await saveChecklistItem(currentUser.uid, itemId, {
+          status: newStatus,
+          notes: prev.notes || "",
+          driveFileId: prev.driveFileId || "",
+          driveFileUrl: prev.driveFileUrl || "",
+          driveFileName: prev.driveFileName || ""
+        });
+        if (newStatus === "done") {
+          if (fromCheckbox) burstConfetti();
+          checkPhaseComplete(itemId);
+        }
+        renderAll();
+      } catch (err) {
+        console.error(err);
+        toast("Could not save — check your connection.", "error");
+      }
+    }
+
+    async function saveNotes(itemId, notesRaw) {
+      const notes = sanitizeNotes(notesRaw);
+      const prev = progressMap[itemId] || {};
+      progressMap[itemId] = { ...prev, notes };
+      try {
+        await saveChecklistItem(currentUser.uid, itemId, {
+          status: prev.status || "not_started",
+          notes,
+          driveFileId: prev.driveFileId || "",
+          driveFileUrl: prev.driveFileUrl || "",
+          driveFileName: prev.driveFileName || ""
+        });
+      } catch (err) {
+        toast("Notes didn't save — try again.", "error");
+      }
+    }
+
+    function checkPhaseComplete(justDoneItemId) {
+      const item = itemById(justDoneItemId);
+      if (!item) return;
+      const siblings = itemsByPhase(item.phase);
+      const allDone = siblings.every(s => progressMap[s.id]?.status === "done");
+      if (allDone) {
+        const phase = PHASES.find(p => p.id === item.phase);
+        toast(`Phase complete: ${phase.title} 🎉`, "success", 4500);
+        setTimeout(() => burstConfetti(window.innerWidth / 2, 120), 150);
+      }
+    }
+
+    // ------------------------------------------------------------------
+    // Drive upload flow
+    // ------------------------------------------------------------------
+    async function handleUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const itemId = e.target.dataset.itemId;
+
+      if (file.size > 15 * 1024 * 1024) {
+        toast("File too big — please keep uploads under 15MB.", "warn");
+        return;
+      }
+
+      toast("Uploading to your Drive…", "info", 6000);
+      try {
+        await initGoogleDrive();
+        await ensureDriveToken();
+        const resp = await uploadFileToDrive(itemId, file, {
+          driveFolderId:   userProfile?.driveFolderId || "",
+          driveFolderName: userProfile?.driveFolderName || "OCI Made Easy Documents"
+        });
+
+        const prev = progressMap[itemId] || {};
+        progressMap[itemId] = {
+          ...prev,
+          driveFileId: resp.id,
+          driveFileUrl: resp.webViewLink,
+          driveFileName: resp.name
+        };
+        await saveChecklistItem(currentUser.uid, itemId, {
+          status: prev.status || "in_progress",
+          notes: prev.notes || "",
+          driveFileId: resp.id,
+          driveFileUrl: resp.webViewLink,
+          driveFileName: resp.name
+        });
+        toast("Uploaded!", "success");
+        renderAll();
+      } catch (err) {
+        console.error(err);
+        if (String(err).includes("client ID is not configured")) {
+          toast("Google Drive not configured yet — see README.md", "warn", 6000);
+        } else {
+          toast("Upload failed — try again or check Drive access.", "error");
+        }
+      }
+    }
+
+    // ------------------------------------------------------------------
+    // Drive widget (top-right): Connect + folder picker
+    // ------------------------------------------------------------------
+    function renderDriveWidget() {
+      const el = document.getElementById("drive-widget");
+      const connected = !!sessionStorage.getItem("sahi_drive_token");
+      const folderName = escapeHtml(
+        userProfile?.driveFolderName || "OCI Made Easy Documents"
+      );
+
+      const connectedLabel = connected
+        ? `<span class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm">
+             <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+             Drive connected
+           </span>`
+        : `<button id="connect-drive"
+             class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-slate-200 hover:border-saffron-400 text-sm font-medium transition">
+             <i data-lucide="cloud" class="w-4 h-4"></i>
+             Connect Google Drive
+           </button>`;
+
+      el.innerHTML = `
+        ${connectedLabel}
+        <button id="change-folder-btn"
+          class="inline-flex items-center gap-1.5 text-xs text-slate-500 hover:text-saffron-700">
+          <i data-lucide="folder" class="w-3.5 h-3.5"></i>
+          Folder: <span class="font-medium text-slate-700">${folderName}</span>
+          <span class="underline">Change</span>
+        </button>`;
+
+      if (!connected) {
+        document.getElementById("connect-drive").addEventListener("click", async () => {
+          try {
+            await initGoogleDrive();
+            await ensureDriveToken();
+            toast("Drive connected", "success");
+            renderDriveWidget();
+            lucide.createIcons();
+          } catch (err) {
+            console.error(err);
+            if (String(err).includes("client ID is not configured")) {
+              toast("Google Drive OAuth not configured — see README.md", "warn", 6000);
+            } else {
+              toast("Couldn't connect Drive — try again.", "error");
+            }
+          }
+        });
+      }
+
+      document.getElementById("change-folder-btn").addEventListener("click", openFolderModal);
+      lucide.createIcons();
+    }
+
+    // ------------------------------------------------------------------
+    // Drive folder picker modal
+    // ------------------------------------------------------------------
+    const folderModal      = document.getElementById("folder-modal");
+    const folderNameInput  = document.getElementById("folder-name-input");
+    const folderUrlInput   = document.getElementById("folder-url-input");
+    const folderModalMsg   = document.getElementById("folder-modal-msg");
+
+    function openFolderModal() {
+      folderNameInput.value = userProfile?.driveFolderName || "OCI Made Easy Documents";
+      folderUrlInput.value = "";
+      folderModalMsg.innerHTML = "";
+      folderModal.classList.add("is-open");
+      setTimeout(() => folderNameInput.focus(), 20);
+    }
+    function closeFolderModal() {
+      folderModal.classList.remove("is-open");
+    }
+    document.getElementById("folder-modal-close").addEventListener("click", closeFolderModal);
+    document.getElementById("folder-modal-cancel").addEventListener("click", closeFolderModal);
+    folderModal.addEventListener("click", (e) => {
+      if (e.target === folderModal) closeFolderModal();
+    });
+
+    document.getElementById("folder-modal-save").addEventListener("click", async () => {
+      folderModalMsg.innerHTML = `<span class="text-slate-500">Saving…</span>`;
+      try {
+        await initGoogleDrive();
+        await ensureDriveToken();
+
+        const url = folderUrlInput.value.trim();
+        let updated;
+        if (url) {
+          updated = await setDriveFolderFromUrl(currentUser.uid, url);
+        } else {
+          updated = await setDriveFolderByName(
+            currentUser.uid,
+            folderNameInput.value.trim() || "OCI Made Easy Documents"
+          );
+        }
+        userProfile = { ...(userProfile || {}), ...updated };
+        toast("Drive folder saved", "success");
+        closeFolderModal();
+        renderDriveWidget();
+        renderMain();                   // re-render so upload labels update
+        lucide.createIcons();
+      } catch (err) {
+        console.error(err);
+        if (String(err).includes("client ID is not configured")) {
+          folderModalMsg.innerHTML = `<span class="text-rose-700">Google Drive OAuth isn't configured yet — see README.md.</span>`;
+        } else {
+          folderModalMsg.innerHTML = `<span class="text-rose-700">${escapeHtml(err.message || String(err))}</span>`;
+        }
+      }
+    });
+  </script>
+</body>
+</html>

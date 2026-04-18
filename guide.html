@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>The Sahi OCI Guide — A friendly walkthrough of the OCI application</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="A warm, practical, end-to-end walkthrough of the OCI application for US-born minors and adults — written by people who've done it." />
+
+  <meta http-equiv="Content-Security-Policy" content="
+    default-src 'self';
+    script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://www.gstatic.com https://apis.google.com https://accounts.google.com https://unpkg.com;
+    style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
+    font-src  https://fonts.gstatic.com;
+    img-src   'self' data: https:;
+    connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://accounts.google.com wss://*.firebaseio.com;
+    frame-src  https://*.firebaseapp.com https://accounts.google.com;
+  " />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: { extend: {
+        fontFamily: {
+          sans: ['Inter', 'ui-sans-serif', 'system-ui'],
+          display: ['Fraunces', 'Georgia', 'serif']
+        },
+        colors: {
+          saffron: { 50:'#FFF7ED',100:'#FFEDD5',200:'#FED7AA',300:'#FDBA74',400:'#FB923C',500:'#F97316',600:'#EA580C',700:'#C2410C',800:'#9A3412',900:'#7C2D12' },
+          navy:    { 50:'#EFF2FB',100:'#DCE3F5',500:'#3B5BA9',700:'#1E3A8A',800:'#172554',900:'#0F172A' }
+        }
+      } }
+    };
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="font-sans antialiased bg-white text-slate-900">
+
+  <nav id="sahi-nav" class="bg-white/85 backdrop-blur border-b border-slate-200 sticky top-0 z-40"></nav>
+
+  <main class="max-w-4xl mx-auto px-4 sm:px-6 py-12">
+
+    <!-- Header -->
+    <header class="mb-12">
+      <p class="text-saffron-700 font-semibold text-sm tracking-wide mb-3">THE GUIDE</p>
+      <h1 class="font-display font-black text-4xl sm:text-5xl leading-tight tracking-tight text-slate-900">
+        So you're applying for an OCI card.<br/>
+        <span class="text-saffron-600">Let's make this painless.</span>
+      </h1>
+      <p class="mt-5 text-lg text-slate-600 leading-relaxed">
+        This is the guide we wish we'd had when we filed for our kids.
+        Grab a coffee — reading this end-to-end takes about 15 minutes and will save you
+        weekends of confusion.
+      </p>
+      <div class="mt-6 flex items-center gap-4 text-sm text-slate-500">
+        <span class="inline-flex items-center gap-1">
+          <i data-lucide="clock" class="w-4 h-4"></i> 15 min read
+        </span>
+        <span class="inline-flex items-center gap-1">
+          <i data-lucide="users" class="w-4 h-4"></i> Written for parents & first-time applicants
+        </span>
+      </div>
+    </header>
+
+    <!-- Standing on the shoulders of... -->
+    <aside class="mb-12 p-5 rounded-2xl border border-amber-200 bg-gradient-to-br from-amber-50 to-white">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0">
+          <i data-lucide="book-open" class="w-5 h-5"></i>
+        </div>
+        <div class="flex-1 min-w-0">
+          <p class="text-xs font-semibold text-saffron-700 uppercase tracking-wider mb-1">
+            Standing on the shoulders of…
+          </p>
+          <p class="text-slate-700 leading-relaxed">
+            This guide leans heavily on the first-person experience documented in
+            <a href="https://www.aplacecalledhere.com/oci-card-for-us-born-minors/"
+               target="_blank" rel="noopener noreferrer"
+               class="text-saffron-700 font-semibold hover:underline">
+              "OCI Card for US-Born Minors" on A Place Called Here
+            </a>.
+            It's the single most useful write-up we found on the topic — honest about the annoyances,
+            exhaustive on the details. Consider reading it alongside this guide; they complement each other.
+          </p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Table of contents -->
+    <nav class="mb-12 p-5 rounded-2xl bg-slate-50 border border-slate-200">
+      <h2 class="font-semibold text-slate-900 mb-3">Jump to a section</h2>
+      <ol class="grid sm:grid-cols-2 gap-2 text-sm">
+        <li><a class="hover:text-saffron-700" href="#what-is-oci">1. What OCI is (and why it exists)</a></li>
+        <li><a class="hover:text-saffron-700" href="#who-needs">2. Who needs one</a></li>
+        <li><a class="hover:text-saffron-700" href="#phase-0">3. Phase 0 — Before you do anything</a></li>
+        <li><a class="hover:text-saffron-700" href="#phase-1">4. Phase 1 — Filling the application</a></li>
+        <li><a class="hover:text-saffron-700" href="#phase-2">5. Phase 2 — Notary</a></li>
+        <li><a class="hover:text-saffron-700" href="#phase-3">6. Phase 3 — Apostille</a></li>
+        <li><a class="hover:text-saffron-700" href="#phase-4">7. Phase 4 — BLS submission</a></li>
+        <li><a class="hover:text-saffron-700" href="#phase-5">8. Phase 5 — After you submit</a></li>
+        <li><a class="hover:text-saffron-700" href="#faqs">9. FAQs</a></li>
+        <li><a class="hover:text-saffron-700" href="#what-now">10. What to do next</a></li>
+      </ol>
+    </nav>
+
+    <!-- =================== SECTION: WHAT IS OCI =================== -->
+    <section id="what-is-oci" class="prose-section">
+      <h2 class="font-display font-black text-3xl mt-12 mb-4">1. What OCI is (and why it exists)</h2>
+      <p class="text-slate-700 leading-relaxed mb-4">
+        OCI stands for <strong>Overseas Citizen of India</strong>. Despite the name, it's not actually
+        citizenship — India doesn't allow dual citizenship. OCI is closer to a lifelong visa with extra
+        privileges: you can live, work, study, and own property in India indefinitely, with no need for
+        separate visas.
+      </p>
+      <p class="text-slate-700 leading-relaxed mb-4">
+        The program was created in 2005 so the Indian diaspora could keep a meaningful legal tie with
+        India without giving up their US (or other foreign) citizenship. If you're a Person of Indian
+        Origin or the child of one, OCI is the document that makes that tie real.
+      </p>
+
+      <div class="sahi-callout note my-6">
+        <strong>The friend-telling-you bit:</strong> Apply sooner rather than later. Processing times
+        spike unpredictably around holidays and elections. Six weeks is typical; ten weeks is not unusual.
+        Don't plan a family India trip around a pending OCI card.
+      </div>
+    </section>
+
+    <!-- =================== SECTION: WHO NEEDS =================== -->
+    <section id="who-needs" class="prose-section">
+      <h2 class="font-display font-black text-3xl mt-12 mb-4">2. Who needs an OCI card</h2>
+      <p class="text-slate-700 leading-relaxed mb-4">
+        This guide is written primarily for the most common scenario we see:
+        <strong>a US-born minor whose parent(s) are former Indian citizens</strong>. But the flow is
+        almost identical for adult first-time applicants. We'll call out the places they differ.
+      </p>
+      <p class="text-slate-700 leading-relaxed mb-4">
+        If you (or your child) plan to visit India more than once every five years, study there,
+        spend summers with grandparents, or ever inherit ancestral property, you want OCI. Without it,
+        every trip means a visa application — which is its own headache.
+      </p>
+      <p class="text-slate-700 leading-relaxed mb-4">
+        A quick eligibility check: you qualify if you were a citizen of India at or after 1950,
+        or your parent/grandparent was, and you're a citizen of a country India recognizes
+        (the US does). Pakistani and Bangladeshi ancestry has separate, stricter rules.
+      </p>
+    </section>
+
+    <!-- =================== SECTION: PHASE 0 =================== -->
+    <section id="phase-0" class="prose-section">
+      <h2 class="font-display font-black text-3xl mt-14 mb-2">3. Phase 0 — Before you do anything</h2>
+      <p class="text-saffron-700 font-semibold text-sm uppercase tracking-wider mb-4">Gathering</p>
+
+      <p class="text-slate-700 leading-relaxed mb-4">
+        The single most useful thing you can do before starting: spend one hour gathering every physical
+        artifact you'll need. People skip this, jump to the form, and then hit a wall at the notary
+        because they're missing one document.
+      </p>
+
+      <h3 class="font-bold text-xl mt-6 mb-2">The gather list:</h3>
+      <ul class="space-y-2 text-slate-700 pl-5 list-disc mb-4">
+        <li>The child's <strong>state-issued long-form birth certificate</strong> (not the hospital souvenir one with footprints)</li>
+        <li>Both parents' <strong>US passports</strong>, current and valid</li>
+        <li>Any <strong>Indian passport</strong> either parent holds or held (yes, even expired ones)</li>
+        <li>If a parent naturalized: the <strong>Surrender Certificate</strong> or <strong>Renunciation Certificate</strong></li>
+        <li>Parents' <strong>OCI cards</strong> if you have them (most parents do)</li>
+        <li><strong>OCI-specification photos</strong> of the child (2×2, white background, face ~70% of frame)</li>
+        <li>An <strong>archival black ink pad</strong> (pigment-based — a regular office stamp pad won't do)</li>
+        <li>An <strong>address proof</strong> — utility bill, lease, or driver's license</li>
+      </ul>
+
+      <div class="sahi-callout tip my-6">
+        <strong>Pro tip:</strong> If your child was born in a state where you no longer live, call that
+        state's Department of Health today to confirm you can still order a replacement birth certificate
+        if yours gets lost during apostille. It's rare — but knowing the fallback exists takes the
+        anxiety out of mailing the original.
+      </div>
+
+      <div class="sahi-callout warn my-6">
+        <strong>Don't use:</strong> The hospital-issued "baby souvenir" certificate with footprints.
+        The long-form state certificate with a raised seal is the only one the consulate accepts.
+      </div>
+    </section>
+
+    <!-- =================== SECTION: PHASE 1 =================== -->
+    <section id="phase-1" class="prose-section">
+      <h2 class="font-display font-black text-3xl mt-14 mb-2">4. Phase 1 — Filling the application</h2>
+      <p class="text-saffron-700 font-semibold text-sm uppercase tracking-wider mb-4">Preparing documents</p>
+
+      <p class="text-slate-700 leading-relaxed mb-4">
+        You'll fill Part A on <a href="https://ociservices.gov.in/" class="text-saffron-700 underline" target="_blank" rel="noopener noreferrer">ociservices.gov.in</a> — the official Indian government portal.
+        It's not a pretty site. It will log you out after twenty minutes of inactivity. It will occasionally
+        drop your session. Plan around this.
+      </p>
+
+      <h3 class="font-bold text-xl mt-6 mb-2">Our recommendation:</h3>
+      <p class="text-slate-700 leading-relaxed mb-4">
+        Write every answer in a plain text file first. Names, DOB, addresses, passport numbers, Indian
+        passport numbers, parents' details. When you're confident you have everything right, start the
+        form and paste through it in one session. If the form crashes, you have everything to re-enter.
+      </p>
+
+      <div class="sahi-callout warn my-6">
+        <strong>Browser matters:</strong> Use Chrome or Edge. Safari and Firefox both have quirks on the
+        OCI portal that will silently corrupt form fields. Turn off your VPN — the site blocks many
+        VPN IP ranges without telling you.
+      </div>
+
+      <p class="text-slate-700 leading-relaxed mb-4">
+        After Part A, download <strong>Part B</strong> — the locality certificate / declaration form
+        specific to your consulate. Each US consulate has its own version of Part B, and using the
+        wrong one is the single most common rejection reason.
+      </p>
+
+      <p class="text-slate-700 leading-relaxed mb-4">
+        You'll also need a <strong>parental consent affidavit</strong>. Every consulate publishes their own
+        template. Download it. Don't improvise. Custom wording gets bounced.
+      </p>
+
+      <div class="sahi-callout tip my-6">
+        <strong>The signature question:</strong> Do NOT sign anything yet. Part B, the parental consent,
+        and any other affidavit must be signed <em>in front of a notary</em>. Signing them at home means
+        you'll reprint everything after phase 2.
+      </div>
+
+      <h3 class="font-bold text-xl mt-8 mb-2">The thumb impression (for babies and toddlers)</h3>
+      <p class="text-slate-700 leading-relaxed mb-4">
+        For applicants under 5, the thumbprint substitutes for a signature. Do this when the baby is
+        sleepy — fed, recently changed, near a nap. Gently press the thumb on the ink pad, then press
+        onto the signature box. Do not roll. If it smudges, print a fresh copy and try the other thumb.
+      </p>
+    </section>
+
+    <!-- =================== SECTION: PHASE 2 =================== -->
+    <section id="phase-2" class="prose-section">
+      <h2 class="font-display font-black text-3xl mt-14 mb-2">5. Phase 2 — The notary</h2>
+      <p class="text-saffron-700 font-semibold text-sm uppercase tracking-wider mb-4">Officialize signatures</p>
+
+      <p class="text-slate-700 leading-relaxed mb-4">
+        Most of the paperwork you printed needs a notary to witness your signatures and apply their seal.
+        Here's the part nobody mentions:
+      </p>
+
+      <div class="sahi-callout warn my-6">
+        <strong>Not every notary will do this.</strong> International consulate paperwork spooks some
+        notaries. A few will flat-out refuse. Call ahead — every time, no exceptions.
+      </div>
+
+      <p class="text-slate-700 leading-relaxed mb-4">
+        When you call, use this exact phrasing:
+      </p>
+      <blockquote class="pl-4 border-l-4 border-slate-300 italic text-slate-600 mb-4">
+        "I need a parental consent affidavit and a locality certificate notarized for submission to
+        the Indian consulate. Both parents will sign. Can you do this? What's the fee per signature?"
+      </blockquote>
+
+      <p class="text-slate-700 leading-relaxed mb-4">
+        If they hesitate, try the next one. UPS Stores tend to be the most reliable. Banks (Chase, BofA)
+        are free if you're an account holder but some refuse international docs. AAA offices are
+        underrated — free for members, and the notaries there see a lot of international paperwork.
+      </p>
+
+      <h3 class="font-bold text-xl mt-6 mb-2">What to bring</h3>
+      <ul class="space-y-2 text-slate-700 pl-5 list-disc mb-4">
+        <li>Part B (unsigned)</li>
+        <li>Parental consent affidavit (unsigned)</li>
+        <li>Any other form the consulate checklist says needs notarization</li>
+        <li>Both parents' government-issued photo IDs (passports or driver's licenses)</li>
+        <li>The child, if the notary asked for them on the phone</li>
+        <li>Your archival ink pad + baby wipes</li>
+        <li>$40 in cash — notaries can charge per signature, not per document</li>
+      </ul>
+
+      <div class="sahi-callout tip my-6">
+        <strong>The seal matters:</strong> Before you leave, verify every notarized page has:
+        (1) the notary's stamp, (2) their signature, (3) their commission number, and (4) expiration date.
+        Some states also require an <em>embossed</em> seal before apostille — check your state's rules.
+      </div>
+    </section>
+
+    <!-- =================== SECTION: PHASE 3 =================== -->
+    <section id="phase-3" class="prose-section">
+      <h2 class="font-display font-black text-3xl mt-14 mb-2">6. Phase 3 — Apostille</h2>
+      <p class="text-saffron-700 font-semibold text-sm uppercase tracking-wider mb-4">International authentication</p>
+
+      <p class="text-slate-700 leading-relaxed mb-4">
+        The apostille is the most misunderstood part of this process, so let's be precise:
+      </p>
+      <p class="text-slate-700 leading-relaxed mb-4">
+        An <strong>apostille</strong> is a certification that a US document is genuine, issued under the
+        Hague Convention. For OCI, you need the child's birth certificate apostilled. Since India is a
+        Hague signatory, the apostille is the only authentication required — you do NOT need a separate
+        consulate authentication.
+      </p>
+
+      <div class="sahi-callout warn my-6">
+        <strong>The most common surprise:</strong> the apostille must be issued by the Secretary of State
+        of <em>the state where the birth was registered</em>, NOT the state where you currently live.
+        If your child was born in California and you now live in Texas, the apostille comes from California.
+      </div>
+
+      <h3 class="font-bold text-xl mt-6 mb-2">The state-by-state maze</h3>
+      <p class="text-slate-700 leading-relaxed mb-4">
+        Every state handles apostille slightly differently. Hours, fees, walk-in rules, payment methods —
+        all different. Our <a href="resources.html#apostille" class="text-saffron-700 underline">resources page</a>
+        has a per-state directory, but here are a few patterns:
+      </p>
+
+      <ul class="space-y-2 text-slate-700 pl-5 list-disc mb-4">
+        <li><strong>California:</strong> Walk-in at Los Angeles or Sacramento; the LA office has a two-hour wait on Mondays — go Tuesday morning.</li>
+        <li><strong>New York:</strong> Mail-in only for most cases; plan 2–3 weeks end to end.</li>
+        <li><strong>Texas:</strong> Mail to Austin; expedited service via overnight return label.</li>
+        <li><strong>Florida:</strong> Walk-in at Tallahassee; mail-in is unusually fast (5–7 days).</li>
+        <li><strong>New Jersey:</strong> Mail-only to Trenton; no walk-in counter.</li>
+        <li><strong>Illinois:</strong> Walk-in at Springfield only; Chicago office does authentications, not apostilles.</li>
+      </ul>
+
+      <div class="sahi-callout warn my-6">
+        <strong>Notarize-before-apostille trap:</strong> A handful of states (Texas and Florida are the
+        common ones) require the birth certificate to be notarized BEFORE it can be apostilled.
+        California and most northeastern states do not. Check your state's apostille webpage before
+        you put anything in the mail.
+      </div>
+
+      <h3 class="font-bold text-xl mt-8 mb-2">If you're mailing</h3>
+      <p class="text-slate-700 leading-relaxed mb-4">
+        Use USPS Priority Mail with tracking. Include a self-addressed, prepaid USPS Priority return
+        envelope. Do NOT use UPS or FedEx to send in — some state offices reject couriered envelopes
+        outright.
+      </p>
+      <p class="text-slate-700 leading-relaxed mb-4">
+        Before you drop it at the post office, <strong>photograph both sides of the birth certificate
+        at high resolution</strong>. If USPS loses it, the image is what you'll use to request a
+        replacement.
+      </p>
+
+      <div class="sahi-callout tip my-6">
+        <strong>The apostille comes back stapled:</strong> Do not panic. The apostille page is a
+        separate sheet stapled to your original. Leave the staple alone — the consulate expects this.
+      </div>
+    </section>
+
+    <!-- =================== SECTION: PHASE 4 =================== -->
+    <section id="phase-4" class="prose-section">
+      <h2 class="font-display font-black text-3xl mt-14 mb-2">7. Phase 4 — BLS submission</h2>
+      <p class="text-saffron-700 font-semibold text-sm uppercase tracking-wider mb-4">The actual application</p>
+
+      <p class="text-slate-700 leading-relaxed mb-4">
+        In the US, nearly all OCI applications go through <strong>BLS International</strong>, a private
+        vendor that does intake on behalf of the consulate. You will not meet an Indian consular officer
+        at BLS. This is fine and normal. The consulate handles only disputed cases.
+      </p>
+
+      <h3 class="font-bold text-xl mt-6 mb-2">Booking the appointment</h3>
+      <p class="text-slate-700 leading-relaxed mb-4">
+        Most BLS centers accept walk-ins, but booking is safer — especially in high-volume regions like
+        the Bay Area, NY metro, and Chicago. Book a morning slot; afternoon queues balloon when morning
+        cases overrun.
+      </p>
+
+      <div class="sahi-callout warn my-6">
+        <strong>For minors:</strong> at least one parent must be physically present. Many BLS centers
+        actually require both parents. Confirm when you book.
+      </div>
+
+      <h3 class="font-bold text-xl mt-6 mb-2">Building the packet</h3>
+      <p class="text-slate-700 leading-relaxed mb-4">
+        Assemble one clean packet in a clear plastic folder. Order matters — put documents in the exact
+        order your consulate's checklist specifies. BLS officers flip through packets fast; out-of-order
+        packets get handed back without comment.
+      </p>
+
+      <p class="text-slate-700 leading-relaxed mb-4">
+        The typical order is:
+      </p>
+      <ol class="space-y-1 text-slate-700 pl-5 list-decimal mb-4">
+        <li>Printed Part A with photo glued into the designated box</li>
+        <li>Printed Part B (notarized)</li>
+        <li>Parental consent affidavit (notarized)</li>
+        <li>Apostilled original birth certificate</li>
+        <li>Photocopy of the birth certificate</li>
+        <li>Self-attested photocopies of both parents' current passports</li>
+        <li>Self-attested photocopies of parents' OCI cards (if any)</li>
+        <li>Address proof copy</li>
+        <li>One extra passport-size photo in a small plastic sleeve</li>
+        <li>The consulate's applicant checklist, signed</li>
+      </ol>
+
+      <div class="sahi-callout tip my-6">
+        <strong>No staples. No paperclips on photos.</strong> Use a soft binder clip if needed.
+        Staples damage the photo and officers will remove them — badly.
+      </div>
+
+      <h3 class="font-bold text-xl mt-6 mb-2">Fees (as of 2025)</h3>
+      <p class="text-slate-700 leading-relaxed mb-4">
+        A minor OCI is around <strong>$275</strong>, plus a BLS service fee of about <strong>$18</strong>,
+        plus an optional courier return of about <strong>$20</strong>. Total: around <strong>$313</strong>.
+        BLS accepts money orders and sometimes cards — they do not accept personal checks or cash.
+      </p>
+      <p class="text-slate-700 leading-relaxed mb-4">
+        Fees change in April and October most years. Check the BLS site the morning of your appointment
+        so you don't get caught short.
+      </p>
+
+      <h3 class="font-bold text-xl mt-6 mb-2">At the appointment</h3>
+      <p class="text-slate-700 leading-relaxed mb-4">
+        You'll arrive, show IDs, hand the packet to an officer, pay, and leave with a receipt.
+        The whole thing takes 30–60 minutes. <strong>Guard the receipt.</strong> It has your BLS
+        reference number — the only way to track your application later. Photograph it before you
+        leave the building.
+      </p>
+    </section>
+
+    <!-- =================== SECTION: PHASE 5 =================== -->
+    <section id="phase-5" class="prose-section">
+      <h2 class="font-display font-black text-3xl mt-14 mb-2">8. Phase 5 — After you submit</h2>
+      <p class="text-saffron-700 font-semibold text-sm uppercase tracking-wider mb-4">The waiting game</p>
+
+      <p class="text-slate-700 leading-relaxed mb-4">
+        You've done the hard part. Now you wait. Typical processing takes six to ten weeks.
+        The status on ociservices.gov.in will sit at "Under Process" for most of that time and then
+        suddenly jump to "Printed" and "Dispatched."
+      </p>
+
+      <div class="sahi-callout tip my-6">
+        <strong>Check once a week, on Monday morning.</strong> Any more often is just anxiety. Any less
+        often and you might miss a request for additional documents, which needs a quick response.
+      </div>
+
+      <h3 class="font-bold text-xl mt-6 mb-2">What to do if it's stuck past 10 weeks</h3>
+      <p class="text-slate-700 leading-relaxed mb-4">
+        After ten weeks, email the consulate (not BLS) with a short, polite note:
+      </p>
+      <blockquote class="pl-4 border-l-4 border-slate-300 italic text-slate-600 mb-4">
+        "My application ID is [APP-XXX]. It was submitted at the [BLS CENTER] on [DATE]. Status has
+        been 'Under Process' for [N] weeks. Could you confirm there are no outstanding items? Attached
+        is my BLS receipt."
+      </blockquote>
+      <p class="text-slate-700 leading-relaxed mb-4">
+        Don't follow up for seven business days. Escalations beyond that rarely help — patience is
+        the lever that works here.
+      </p>
+
+      <h3 class="font-bold text-xl mt-6 mb-2">When the card arrives</h3>
+      <p class="text-slate-700 leading-relaxed mb-4">
+        Before you file it away, verify every printed field against the child's passport:
+        full name, date of birth, place of birth, parents' names, file number. Typos happen, and
+        fixing them within 30 days of issue is free. After 30 days, you pay the fee again.
+      </p>
+    </section>
+
+    <!-- =================== FAQs =================== -->
+    <section id="faqs" class="prose-section">
+      <h2 class="font-display font-black text-3xl mt-14 mb-6">9. FAQs</h2>
+
+      <div class="space-y-4">
+        <details class="group bg-slate-50 rounded-xl p-5 border border-slate-200">
+          <summary class="cursor-pointer font-semibold text-slate-900 flex items-center justify-between">
+            <span>Do we need to apply for an OCI before an Indian visa for a baby?</span>
+            <i data-lucide="chevron-down" class="w-5 h-5 group-open:rotate-180 transition"></i>
+          </summary>
+          <p class="mt-3 text-slate-700 leading-relaxed">
+            No — you can get a tourist visa for the baby and travel first. But for anything beyond one or two
+            short visits, OCI pays for itself quickly. It's lifetime (with a re-issuance at age 20), while visas
+            repeat every few years and cost roughly the same per application.
+          </p>
+        </details>
+
+        <details class="group bg-slate-50 rounded-xl p-5 border border-slate-200">
+          <summary class="cursor-pointer font-semibold text-slate-900 flex items-center justify-between">
+            <span>My spouse is not of Indian origin. Does that affect our child's OCI?</span>
+            <i data-lucide="chevron-down" class="w-5 h-5 group-open:rotate-180 transition"></i>
+          </summary>
+          <p class="mt-3 text-slate-700 leading-relaxed">
+            Not for eligibility — as long as one parent is or was an Indian citizen or PIO, the child
+            qualifies. You'll still need both parents to sign the parental consent affidavit in front of
+            a notary. If the non-Indian parent has a different surname on documents, bring extra address
+            proof that links the family.
+          </p>
+        </details>
+
+        <details class="group bg-slate-50 rounded-xl p-5 border border-slate-200">
+          <summary class="cursor-pointer font-semibold text-slate-900 flex items-center justify-between">
+            <span>Does OCI need to be "renewed" for minors?</span>
+            <i data-lucide="chevron-down" class="w-5 h-5 group-open:rotate-180 transition"></i>
+          </summary>
+          <p class="mt-3 text-slate-700 leading-relaxed">
+            Technically, OCI is lifetime — but the card must be <strong>re-issued</strong> once
+            before age 21 (specifically, when the applicant turns 20) and the portal record must be
+            updated every time a new passport is issued. For US kids, that's roughly age 5, 16, and 20.
+            The passport updates are free and done online. The age-20 re-issuance is a mini-version of the
+            original process.
+          </p>
+        </details>
+
+        <details class="group bg-slate-50 rounded-xl p-5 border border-slate-200">
+          <summary class="cursor-pointer font-semibold text-slate-900 flex items-center justify-between">
+            <span>Can we submit our child's application without traveling to BLS?</span>
+            <i data-lucide="chevron-down" class="w-5 h-5 group-open:rotate-180 transition"></i>
+          </summary>
+          <p class="mt-3 text-slate-700 leading-relaxed">
+            Yes — BLS supports mail-in for many US locations. You must include a prepaid return label and
+            a tracking number on the outbound envelope. Mail-in adds 1–2 weeks but saves a trip if you're
+            far from a BLS center. Note: a few consulates require minors to physically appear at their
+            first OCI application — check your jurisdiction's rules.
+          </p>
+        </details>
+
+        <details class="group bg-slate-50 rounded-xl p-5 border border-slate-200">
+          <summary class="cursor-pointer font-semibold text-slate-900 flex items-center justify-between">
+            <span>What if one parent is unavailable to sign?</span>
+            <i data-lucide="chevron-down" class="w-5 h-5 group-open:rotate-180 transition"></i>
+          </summary>
+          <p class="mt-3 text-slate-700 leading-relaxed">
+            You'll need either a sole-custody court order or a notarized single-parent affidavit.
+            Both add 2–3 weeks to the process. If the unavailable parent is overseas, they can notarize
+            the consent at the nearest Indian consulate or US embassy and ship it to you.
+          </p>
+        </details>
+
+        <details class="group bg-slate-50 rounded-xl p-5 border border-slate-200">
+          <summary class="cursor-pointer font-semibold text-slate-900 flex items-center justify-between">
+            <span>Photo keeps getting rejected. What am I doing wrong?</span>
+            <i data-lucide="chevron-down" class="w-5 h-5 group-open:rotate-180 transition"></i>
+          </summary>
+          <p class="mt-3 text-slate-700 leading-relaxed">
+            The three most common causes: (1) background isn't pure white — off-white or pale blue gets
+            rejected; (2) face occupies less than 70% of the frame; (3) jpeg compression artifacts from
+            uploading a phone photo. Fix: use a real printing service (Costco, Walgreens) with a
+            "passport/India OCI" preset, or a $15 photo service that accepts "retries free within 7 days."
+          </p>
+        </details>
+
+        <details class="group bg-slate-50 rounded-xl p-5 border border-slate-200">
+          <summary class="cursor-pointer font-semibold text-slate-900 flex items-center justify-between">
+            <span>Is OCI the same as PIO?</span>
+            <i data-lucide="chevron-down" class="w-5 h-5 group-open:rotate-180 transition"></i>
+          </summary>
+          <p class="mt-3 text-slate-700 leading-relaxed">
+            PIO (Person of Indian Origin) cards were merged into OCI in 2015. If you have an old PIO card,
+            it's technically valid through 2024, but most airlines and entry points prefer to see an OCI card.
+            Convert to OCI — it's a simpler flow than a new application.
+          </p>
+        </details>
+      </div>
+    </section>
+
+    <!-- =================== WHAT TO DO NEXT =================== -->
+    <section id="what-now" class="prose-section">
+      <h2 class="font-display font-black text-3xl mt-14 mb-4">10. What to do next</h2>
+      <p class="text-slate-700 leading-relaxed mb-6">
+        You've read the playbook. Now it's time to start working the checklist — which tracks exactly
+        where you are, unlocks steps as their prerequisites complete, and lets you upload docs directly
+        to your own Drive.
+      </p>
+
+      <div class="flex flex-wrap gap-3">
+        <a href="checklist.html" class="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white font-semibold px-6 py-3 rounded-xl transition">
+          Start the checklist <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </a>
+        <a href="resources.html" class="inline-flex items-center gap-2 bg-white border border-slate-200 hover:border-slate-300 text-slate-900 font-semibold px-6 py-3 rounded-xl transition">
+          <i data-lucide="link" class="w-4 h-4"></i> Jump to resources
+        </a>
+      </div>
+
+      <div class="mt-10 p-5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-600">
+        <strong class="text-slate-900">One last note:</strong> this guide is a friendly starting point,
+        not legal advice. Consulate rules can change. Before you submit, always cross-check the
+        official consulate checklist for your jurisdiction — our <a href="resources.html" class="text-saffron-700 underline">Resources page</a>
+        links directly to each of them.
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= Attribution footer ================= -->
+  <footer class="border-t border-slate-200 bg-slate-50 mt-16">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10">
+      <div class="grid md:grid-cols-2 gap-8">
+        <div>
+          <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
+            Sources &amp; Inspiration
+          </p>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Most of what we know about filing an OCI for a US-born minor comes from a generous,
+            detail-rich post by
+            <a href="https://www.aplacecalledhere.com/oci-card-for-us-born-minors/"
+               target="_blank" rel="noopener noreferrer"
+               class="text-saffron-700 font-medium hover:underline">
+              A Place Called Here — "OCI Card for US-Born Minors"
+            </a>.
+            Their lived experience filled in gaps the official sites leave open. If this tool
+            helped you, please give them a read too.
+          </p>
+        </div>
+        <div class="text-sm text-slate-500 md:text-right">
+          <p>© <span id="year"></span> Sahi OCI — a personal, non-official tool.</p>
+          <p class="mt-1">Not legal advice. Always verify current requirements with your consulate.</p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="firebase-config.js"></script>
+  <script type="module" src="app.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script type="module">
+    import { initAuthState } from "./app.js";
+    initAuthState({ required: false });
+    lucide.createIcons();
+    document.getElementById("year").textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>

@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>OCI SaaS Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+
+<style>
+body { font-family: Arial; margin:0; background:#f3f4f6; }
+header { background:#0f172a; color:white; padding:15px; text-align:center; }
+.container { max-width:1100px; margin:auto; padding:20px; }
+
+.card {
+  background:white; padding:15px; margin-bottom:15px;
+  border-radius:10px;
+}
+
+button { padding:8px 12px; margin:5px; cursor:pointer; }
+
+.progress { height:18px; background:#ddd; border-radius:10px; }
+.bar { height:100%; background:#22c55e; width:0%; }
+
+input[type="text"] { padding:6px; width:200px; }
+
+.badge {
+  padding:3px 8px;
+  border-radius:6px;
+  font-size:12px;
+}
+.done { background:#22c55e; color:white; }
+.pending { background:#f59e0b; color:white; }
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>OCI SaaS Dashboard</h2>
+<button onclick="login()">Login</button>
+<button onclick="logout()">Logout</button>
+<p id="user"></p>
+</header>
+
+<div class="container">
+
+<div class="card">
+<h3>Add Child Profile</h3>
+<input id="childName" type="text" placeholder="Enter child name">
+<button onclick="addProfile()">Add</button>
+</div>
+
+<div class="card">
+<h3>Select Profile</h3>
+<select id="profileSelect" onchange="loadProfile()"></select>
+</div>
+
+<div class="card">
+<h3>Progress</h3>
+<div class="progress"><div id="bar" class="bar"></div></div>
+<p id="progressText"></p>
+</div>
+
+<div class="card">
+<h3>Documents Tracker</h3>
+<div id="docs"></div>
+</div>
+
+<div class="card">
+<h3>Steps</h3>
+<div id="steps"></div>
+</div>
+
+<div class="card">
+<h3>Timeline</h3>
+<p id="timeline"></p>
+</div>
+
+</div>
+
+<script>
+// 🔥 Replace config
+const firebaseConfig = {
+  apiKey: "AIzaSyDoOIWmoPiVNbznxdu7Q7o5c-oXDDZFlFI",
+  authDomain: "my-awesome-project-3c39b.firebaseapp.com",
+  projectId: "my-awesome-project-3c39b"
+};
+
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+let uid = null;
+let currentProfile = null;
+
+// Data Models
+const stepsList = [
+"Passport Ready",
+"Birth Certificate Apostilled",
+"OCI Form Filled",
+"Documents Uploaded",
+"VFS Submitted",
+"Courier Sent",
+"OCI Received"
+];
+
+const docsList = [
+"Child Passport",
+"Birth Certificate",
+"Parent Passport",
+"Photo",
+"Address Proof"
+];
+
+// Auth
+function login(){
+  const provider = new firebase.auth.GoogleAuthProvider();
+  auth.signInWithPopup(provider);
+}
+function logout(){ auth.signOut(); }
+
+// Add profile
+async function addProfile(){
+  const name = document.getElementById("childName").value;
+  if(!name) return;
+
+  const ref = db.collection("users").doc(uid).collection("profiles").doc();
+  await ref.set({ name, steps:{}, docs:{} });
+
+  loadProfiles();
+}
+
+// Load profiles
+async function loadProfiles(){
+  const snap = await db.collection("users").doc(uid).collection("profiles").get();
+  const select = document.getElementById("profileSelect");
+  select.innerHTML = "";
+
+  snap.forEach(doc=>{
+    const opt = document.createElement("option");
+    opt.value = doc.id;
+    opt.text = doc.data().name;
+    select.appendChild(opt);
+  });
+
+  if(select.value){
+    currentProfile = select.value;
+    loadProfile();
+  }
+}
+
+// Load selected profile
+async function loadProfile(){
+  currentProfile = document.getElementById("profileSelect").value;
+  const doc = await db.collection("users").doc(uid)
+    .collection("profiles").doc(currentProfile).get();
+
+  const data = doc.data();
+  renderSteps(data.steps || {});
+  renderDocs(data.docs || {});
+}
+
+// Render steps
+function renderSteps(data){
+  const div = document.getElementById("steps");
+  div.innerHTML = "";
+
+  let done=0;
+
+  stepsList.forEach((s,i)=>{
+    const id = "s"+i;
+
+    const row = document.createElement("div");
+    const cb = document.createElement("input");
+    cb.type="checkbox";
+    cb.checked=data[id]||false;
+
+    if(cb.checked) done++;
+
+    cb.onchange = ()=>{
+      data[id]=cb.checked;
+      save("steps", data);
+      loadProfile();
+    };
+
+    row.appendChild(cb);
+    row.appendChild(document.createTextNode(" "+s));
+    div.appendChild(row);
+  });
+
+  updateProgress(done, stepsList.length);
+}
+
+// Render docs
+function renderDocs(data){
+  const div = document.getElementById("docs");
+  div.innerHTML = "";
+
+  docsList.forEach((d,i)=>{
+    const id="d"+i;
+
+    const row = document.createElement("div");
+
+    const status = data[id] ? "done" : "pending";
+
+    row.innerHTML = `
+      ${d}
+      <span class="badge ${status}">
+        ${data[id] ? "Done" : "Pending"}
+      </span>
+      <button onclick="toggleDoc('${id}')">Toggle</button>
+    `;
+
+    div.appendChild(row);
+  });
+}
+
+// Toggle doc
+async function toggleDoc(id){
+  const ref = db.collection("users").doc(uid)
+    .collection("profiles").doc(currentProfile);
+
+  const doc = await ref.get();
+  let data = doc.data().docs || {};
+
+  data[id] = !data[id];
+
+  await ref.update({ docs:data });
+  loadProfile();
+}
+
+// Save
+function save(type, data){
+  db.collection("users").doc(uid)
+    .collection("profiles").doc(currentProfile)
+    .update({ [type]: data });
+}
+
+// Progress
+function updateProgress(done,total){
+  const percent = Math.round((done/total)*100);
+  document.getElementById("bar").style.width = percent+"%";
+  document.getElementById("progressText").innerText = percent+"%";
+
+  updateTimeline(percent);
+}
+
+// Timeline
+function updateTimeline(p){
+  let t="";
+  if(p<30) t="Getting started 🚀";
+  else if(p<70) t="In progress 📄";
+  else if(p<100) t="Almost done ⏳";
+  else t="Completed 🎉";
+
+  document.getElementById("timeline").innerText=t;
+}
+
+// Auth state
+auth.onAuthStateChanged(user=>{
+  if(user){
+    uid=user.uid;
+    document.getElementById("user").innerText=user.email;
+    loadProfiles();
+  }
+});
+</script>
+
+</body>
+</html>

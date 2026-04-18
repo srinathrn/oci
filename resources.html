@@ -1,0 +1,676 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Resources — Sahi OCI</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Every US consulate, BLS center, state apostille office, and fee you'll need for OCI — curated in one place." />
+
+  <meta http-equiv="Content-Security-Policy" content="
+    default-src 'self';
+    script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://www.gstatic.com https://apis.google.com https://accounts.google.com https://unpkg.com;
+    style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
+    font-src  https://fonts.gstatic.com;
+    img-src   'self' data: https:;
+    connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://accounts.google.com wss://*.firebaseio.com;
+    frame-src  https://*.firebaseapp.com https://accounts.google.com;
+  " />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { theme: { extend: {
+      fontFamily: {
+        sans: ['Inter','ui-sans-serif','system-ui'],
+        display: ['Fraunces','Georgia','serif']
+      },
+      colors: {
+        saffron: { 50:'#FFF7ED',100:'#FFEDD5',200:'#FED7AA',300:'#FDBA74',400:'#FB923C',500:'#F97316',600:'#EA580C',700:'#C2410C',800:'#9A3412',900:'#7C2D12' },
+        navy:    { 50:'#EFF2FB',100:'#DCE3F5',500:'#3B5BA9',700:'#1E3A8A',800:'#172554',900:'#0F172A' }
+      }
+    } } };
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="font-sans antialiased bg-white text-slate-900">
+
+  <nav id="sahi-nav" class="bg-white/90 backdrop-blur border-b border-slate-200 sticky top-0 z-40"></nav>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-10">
+
+    <header class="mb-10">
+      <p class="text-saffron-700 font-semibold text-sm tracking-wide mb-2">RESOURCES</p>
+      <h1 class="font-display font-black text-4xl sm:text-5xl tracking-tight">Everything you'll need in one place.</h1>
+      <p class="mt-3 text-slate-600 max-w-2xl">
+        Consulates, BLS centers, state apostille offices, and fee calculators.
+        Always double-check numbers against the official site the day you're submitting — things change.
+      </p>
+    </header>
+
+    <!-- ============ UNIFIED STATE FILTER ============ -->
+    <section id="state-picker" class="mb-10 bg-gradient-to-br from-saffron-50 to-white border border-saffron-200 rounded-2xl p-5 sm:p-6">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-saffron-500 text-white flex items-center justify-center shrink-0">
+          <i data-lucide="map-pin" class="w-5 h-5"></i>
+        </div>
+        <div class="flex-1 min-w-0">
+          <h2 class="font-display text-xl font-black">Start with your state</h2>
+          <p class="text-sm text-slate-600 mt-1">
+            Pick the state that issued your child's <strong>birth certificate</strong> — the sections
+            below will narrow to just your consulate, BLS center, and apostille office.
+          </p>
+          <div class="mt-4 flex flex-wrap gap-3 items-end">
+            <div class="flex-1 min-w-[14rem] sm:min-w-[16rem]">
+              <label for="global-state-filter" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">
+                US state
+              </label>
+              <select id="global-state-filter"
+                class="w-full px-3 py-2.5 rounded-lg border border-slate-300 bg-white">
+                <option value="">All states (no filter)</option>
+              </select>
+            </div>
+            <button id="clear-state-filter"
+              class="px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100">
+              Clear filter
+            </button>
+          </div>
+          <p id="filter-status" class="text-xs text-slate-500 mt-3"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CONSULATES ============ -->
+    <section id="consulates" class="mb-14">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-10 h-10 rounded-xl bg-saffron-500 text-white flex items-center justify-center">
+          <i data-lucide="building-2" class="w-5 h-5"></i>
+        </div>
+        <h2 class="font-display text-2xl font-black">Indian Consulates in the US</h2>
+      </div>
+      <p class="text-slate-600 mb-6">
+        Each state falls under exactly one consulate's jurisdiction — this determines which Part B
+        you fill and which BLS center you visit.
+      </p>
+
+      <div id="consulates-grid" class="grid md:grid-cols-2 gap-5"></div>
+      <p id="consulates-empty" class="hidden mt-4 text-sm text-slate-500"></p>
+    </section>
+
+    <!-- ============ BLS CENTERS ============ -->
+    <section id="bls" class="mb-14">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-10 h-10 rounded-xl bg-navy-700 text-white flex items-center justify-center">
+          <i data-lucide="send" class="w-5 h-5"></i>
+        </div>
+        <h2 class="font-display text-2xl font-black">BLS International Application Centers</h2>
+      </div>
+      <p class="text-slate-600 mb-6">
+        BLS is the private vendor that accepts your packet. There are application centers in most major
+        metros. Walk-in policies and hours vary — call or check online the day before.
+      </p>
+      <div id="bls-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      <p id="bls-empty" class="hidden mt-4 text-sm text-slate-500"></p>
+      <p class="mt-4 text-sm text-slate-500">
+        Canonical list + latest updates:
+        <a href="https://blsindia-usa.com/" target="_blank" rel="noopener noreferrer" class="text-saffron-700 underline">blsindia-usa.com</a>
+      </p>
+    </section>
+
+    <!-- ============ APOSTILLE ============ -->
+    <section id="apostille" class="mb-14">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center">
+          <i data-lucide="stamp" class="w-5 h-5"></i>
+        </div>
+        <h2 class="font-display text-2xl font-black">State Apostille Offices</h2>
+      </div>
+
+      <div class="sahi-callout note mb-6">
+        <strong>Important:</strong> apostille is issued by the state where the birth certificate was issued,
+        <em>not</em> the state you currently live in. If your child was born in NJ and you moved to CA,
+        the birth certificate must be apostilled by New Jersey.
+      </div>
+
+      <div id="apostille-detail"></div>
+    </section>
+
+    <!-- ============ FEES ============ -->
+    <section id="fees" class="mb-14">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-10 h-10 rounded-xl bg-purple-600 text-white flex items-center justify-center">
+          <i data-lucide="calculator" class="w-5 h-5"></i>
+        </div>
+        <h2 class="font-display text-2xl font-black">Fee calculator</h2>
+      </div>
+      <p class="text-slate-600 mb-4">
+        Rough totals as of 2025. Fees update in April and October most years — always confirm on the
+        BLS and consulate websites before your appointment.
+      </p>
+
+      <div class="bg-slate-50 rounded-2xl border border-slate-200 p-5">
+        <div class="grid sm:grid-cols-2 gap-4">
+          <label class="block">
+            <span class="text-sm font-semibold text-slate-700">Applicant</span>
+            <select id="fee-applicant" class="mt-1.5 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">
+              <option value="minor">Minor (under 18)</option>
+              <option value="adult-new">Adult — new OCI</option>
+              <option value="reissue">Re-issuance (age 20)</option>
+              <option value="renounced">Renunciation</option>
+            </select>
+          </label>
+          <label class="block">
+            <span class="text-sm font-semibold text-slate-700">Return method</span>
+            <select id="fee-return" class="mt-1.5 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">
+              <option value="pickup">Pick up at BLS</option>
+              <option value="courier">BLS courier return (~$20)</option>
+            </select>
+          </label>
+          <label class="block">
+            <span class="text-sm font-semibold text-slate-700">Apostille fee</span>
+            <input id="fee-apostille" type="number" min="0" value="20"
+              class="mt-1.5 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white" />
+          </label>
+          <label class="block">
+            <span class="text-sm font-semibold text-slate-700">Notary fee (est.)</span>
+            <input id="fee-notary" type="number" min="0" value="30"
+              class="mt-1.5 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white" />
+          </label>
+        </div>
+
+        <div class="mt-5 pt-5 border-t border-slate-200 grid sm:grid-cols-2 gap-4">
+          <ul id="fee-breakdown" class="space-y-1.5 text-sm text-slate-700"></ul>
+          <div class="sm:text-right">
+            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Estimated total</p>
+            <p class="mt-1 text-4xl font-display font-black text-slate-900">
+              $<span id="fee-total">0</span>
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ OFFICIAL LINKS ============ -->
+    <section id="links" class="mb-14">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center">
+          <i data-lucide="link" class="w-5 h-5"></i>
+        </div>
+        <h2 class="font-display text-2xl font-black">Official references</h2>
+      </div>
+      <div class="grid md:grid-cols-2 gap-4">
+        <a href="https://ociservices.gov.in/" target="_blank" rel="noopener noreferrer"
+           class="block p-4 rounded-xl border border-slate-200 hover:border-saffron-400 hover:bg-saffron-50 transition">
+          <p class="font-semibold text-slate-900">OCI Services Portal</p>
+          <p class="text-sm text-slate-500">ociservices.gov.in — where you fill Part A and track status.</p>
+        </a>
+        <a href="https://blsindia-usa.com/" target="_blank" rel="noopener noreferrer"
+           class="block p-4 rounded-xl border border-slate-200 hover:border-saffron-400 hover:bg-saffron-50 transition">
+          <p class="font-semibold text-slate-900">BLS International USA</p>
+          <p class="text-sm text-slate-500">Appointment booking, fee schedules, application center locator.</p>
+        </a>
+        <a href="https://www.mea.gov.in/" target="_blank" rel="noopener noreferrer"
+           class="block p-4 rounded-xl border border-slate-200 hover:border-saffron-400 hover:bg-saffron-50 transition">
+          <p class="font-semibold text-slate-900">Ministry of External Affairs</p>
+          <p class="text-sm text-slate-500">The authoritative policy source for OCI rules.</p>
+        </a>
+        <a href="https://www.nass.org/can-I/apostille-authentication-certificate" target="_blank" rel="noopener noreferrer"
+           class="block p-4 rounded-xl border border-slate-200 hover:border-saffron-400 hover:bg-saffron-50 transition">
+          <p class="font-semibold text-slate-900">NASS state apostille directory</p>
+          <p class="text-sm text-slate-500">Find your state's Secretary of State apostille office.</p>
+        </a>
+        <a href="https://www.indianembassyusa.gov.in/" target="_blank" rel="noopener noreferrer"
+           class="block p-4 rounded-xl border border-slate-200 hover:border-saffron-400 hover:bg-saffron-50 transition">
+          <p class="font-semibold text-slate-900">Indian Embassies &amp; Consulates (USA)</p>
+          <p class="text-sm text-slate-500">Embassy home page with consular office links.</p>
+        </a>
+        <a href="https://travel.state.gov/content/travel/en/records-and-authentications/authenticate-your-document.html"
+           target="_blank" rel="noopener noreferrer"
+           class="block p-4 rounded-xl border border-slate-200 hover:border-saffron-400 hover:bg-saffron-50 transition">
+          <p class="font-semibold text-slate-900">US State Department — document authentication</p>
+          <p class="text-sm text-slate-500">Needed for DC-issued birth certificates (federal-level step).</p>
+        </a>
+      </div>
+    </section>
+
+    <!-- ============ RECOMMENDED READING ============ -->
+    <section id="reading" class="mb-14">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center">
+          <i data-lucide="book-open" class="w-5 h-5"></i>
+        </div>
+        <h2 class="font-display text-2xl font-black">Recommended reading</h2>
+      </div>
+
+      <a href="https://www.aplacecalledhere.com/oci-card-for-us-born-minors/"
+         target="_blank" rel="noopener noreferrer"
+         class="block p-5 rounded-2xl border border-amber-200 bg-gradient-to-br from-amber-50 to-white hover:border-saffron-400 transition group">
+        <p class="text-xs font-semibold text-saffron-700 uppercase tracking-wider mb-1">
+          A Place Called Here
+        </p>
+        <h3 class="font-display font-black text-xl text-slate-900 group-hover:text-saffron-700 transition">
+          OCI Card for US-Born Minors — a first-person walkthrough
+        </h3>
+        <p class="mt-2 text-sm text-slate-600">
+          The post that inspired this project. An honest, detail-rich account of every form, notary trip,
+          apostille envelope, and BLS appointment — written by a parent who actually did it. Read this
+          alongside our checklist; the two complement each other.
+        </p>
+        <p class="mt-3 inline-flex items-center gap-1.5 text-sm text-saffron-700 font-semibold">
+          Read the post
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </p>
+      </a>
+    </section>
+
+    <p class="text-xs text-slate-500">
+      Disclaimer: This page is a curated reference compiled by Sahi OCI. It is not official.
+      Fees, hours, and rules can change. Always verify with the official source before you submit anything.
+    </p>
+
+  </main>
+
+  <!-- ================= Attribution footer ================= -->
+  <footer class="border-t border-slate-200 bg-slate-50 mt-16">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10">
+      <div class="grid md:grid-cols-2 gap-8">
+        <div>
+          <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
+            Sources &amp; Inspiration
+          </p>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Most of what we know about filing an OCI for a US-born minor comes from a generous,
+            detail-rich post by
+            <a href="https://www.aplacecalledhere.com/oci-card-for-us-born-minors/"
+               target="_blank" rel="noopener noreferrer"
+               class="text-saffron-700 font-medium hover:underline">
+              A Place Called Here — "OCI Card for US-Born Minors"
+            </a>.
+            Their lived experience filled in gaps the official sites leave open. If this tool
+            helped you, please give them a read too.
+          </p>
+        </div>
+        <div class="text-sm text-slate-500 md:text-right">
+          <p>© <span id="year"></span> Sahi OCI — a personal, non-official tool.</p>
+          <p class="mt-1">Not affiliated with the Government of India, BLS, or any consulate.</p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="firebase-config.js"></script>
+  <script type="module" src="app.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script type="module">
+    import { initAuthState, escapeHtml } from "./app.js";
+
+    initAuthState({ required: false });
+    lucide.createIcons();
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    // ------------------------------------------------------------------
+    // Data — consulates
+    // ------------------------------------------------------------------
+    const CONSULATES = [
+      {
+        id: "sf",
+        name: "Consulate General of India, San Francisco",
+        states: ["CA","NV","OR","WA","AK","HI","GU","AS","MP"],
+        address: "540 Arguello Blvd, San Francisco, CA 94118",
+        bls: "BLS Artesia (SoCal) and BLS Sunnyvale (NorCal)",
+        website: "https://www.cgisf.gov.in/"
+      },
+      {
+        id: "ny",
+        name: "Consulate General of India, New York",
+        states: ["NY","NJ","CT","PA","OH"],
+        address: "3 East 64th Street, New York, NY 10065",
+        bls: "BLS New York and BLS Princeton",
+        website: "https://www.indiainnewyork.gov.in/"
+      },
+      {
+        id: "dc",
+        name: "Embassy of India, Washington D.C.",
+        states: ["DC","MD","VA","DE","WV","NC","SC"],
+        address: "2107 Massachusetts Ave NW, Washington, DC 20008",
+        bls: "BLS Washington DC",
+        website: "https://www.indianembassyusa.gov.in/"
+      },
+      {
+        id: "chi",
+        name: "Consulate General of India, Chicago",
+        states: ["IL","IN","MI","MN","WI","MO","IA","ND","SD","NE","WY","CO"],
+        address: "455 N Cityfront Plaza Dr, Chicago, IL 60611",
+        bls: "BLS Chicago",
+        website: "https://www.cgichicago.gov.in/"
+      },
+      {
+        id: "hou",
+        name: "Consulate General of India, Houston",
+        states: ["TX","OK","AR","LA","MS","AL","TN","NM","KS","UT","ID","MT"],
+        address: "4300 Scotland St, Houston, TX 77007",
+        bls: "BLS Houston and BLS Dallas",
+        website: "https://www.cgihouston.gov.in/"
+      },
+      {
+        id: "atl",
+        name: "Consulate General of India, Atlanta",
+        states: ["GA","FL","AL","KY","TN","NC","SC","MS","PR","VI"],
+        address: "5549 Glenridge Dr NE, Atlanta, GA 30342",
+        bls: "BLS Atlanta and BLS Orlando",
+        website: "https://www.indiainatlanta.gov.in/"
+      }
+    ];
+
+    // Some states appear in both Atlanta and Houston/DC jurisdictions historically —
+    // this preferred map reflects current MEA assignment (2023+).
+    const STATE_TO_CONSULATE = {
+      AL:"atl", AK:"sf", AS:"sf", AR:"hou", AZ:"sf", CA:"sf", CO:"chi", CT:"ny",
+      DE:"dc", DC:"dc", FL:"atl", GA:"atl", GU:"sf", HI:"sf", ID:"hou", IL:"chi",
+      IN:"chi", IA:"chi", KS:"hou", KY:"atl", LA:"hou", ME:"ny", MD:"dc", MA:"ny",
+      MI:"chi", MN:"chi", MS:"hou", MO:"chi", MT:"hou", NE:"chi", NV:"sf", NH:"ny",
+      NJ:"ny", NM:"hou", NY:"ny", NC:"dc", ND:"chi", OH:"ny", OK:"hou", OR:"sf",
+      PA:"ny", PR:"atl", RI:"ny", SC:"dc", SD:"chi", TN:"atl", TX:"hou", UT:"hou",
+      VT:"ny", VA:"dc", VI:"atl", WA:"sf", WV:"dc", WI:"chi", WY:"chi", MP:"sf"
+    };
+
+    const US_STATES = [
+      ["AL","Alabama"],["AK","Alaska"],["AZ","Arizona"],["AR","Arkansas"],
+      ["CA","California"],["CO","Colorado"],["CT","Connecticut"],["DE","Delaware"],
+      ["DC","District of Columbia"],["FL","Florida"],["GA","Georgia"],["HI","Hawaii"],
+      ["ID","Idaho"],["IL","Illinois"],["IN","Indiana"],["IA","Iowa"],
+      ["KS","Kansas"],["KY","Kentucky"],["LA","Louisiana"],["ME","Maine"],
+      ["MD","Maryland"],["MA","Massachusetts"],["MI","Michigan"],["MN","Minnesota"],
+      ["MS","Mississippi"],["MO","Missouri"],["MT","Montana"],["NE","Nebraska"],
+      ["NV","Nevada"],["NH","New Hampshire"],["NJ","New Jersey"],["NM","New Mexico"],
+      ["NY","New York"],["NC","North Carolina"],["ND","North Dakota"],["OH","Ohio"],
+      ["OK","Oklahoma"],["OR","Oregon"],["PA","Pennsylvania"],["RI","Rhode Island"],
+      ["SC","South Carolina"],["SD","South Dakota"],["TN","Tennessee"],["TX","Texas"],
+      ["UT","Utah"],["VT","Vermont"],["VA","Virginia"],["WA","Washington"],
+      ["WV","West Virginia"],["WI","Wisconsin"],["WY","Wyoming"]
+    ];
+
+    // ------------------------------------------------------------------
+    // Data — BLS centers (abbreviated but representative)
+    // ------------------------------------------------------------------
+    const BLS_CENTERS = [
+      { city: "San Francisco (Sunnyvale)", addr: "510 Lawrence Expy #201, Sunnyvale, CA", hours: "Mon–Fri 9a–5p", jur: "sf" },
+      { city: "Los Angeles (Artesia)",     addr: "18355 S Pioneer Blvd, Artesia, CA",     hours: "Mon–Fri 8:30a–5p", jur: "sf" },
+      { city: "New York",                  addr: "1040 Ave of the Americas, NY, NY",      hours: "Mon–Fri 8:30a–3p", jur: "ny" },
+      { city: "Princeton",                 addr: "600 Alexander Park, Princeton, NJ",     hours: "Mon–Fri 9a–4p", jur: "ny" },
+      { city: "Washington D.C.",           addr: "1401 H St NW, Washington, DC",          hours: "Mon–Fri 9a–4p", jur: "dc" },
+      { city: "Chicago",                   addr: "230 W Monroe St, Chicago, IL",          hours: "Mon–Fri 9a–4p", jur: "chi" },
+      { city: "Houston",                   addr: "14151 Memorial Dr, Houston, TX",        hours: "Mon–Fri 9a–4p", jur: "hou" },
+      { city: "Dallas",                    addr: "8500 N Stemmons Fwy, Dallas, TX",       hours: "Mon–Fri 9a–3:30p", jur: "hou" },
+      { city: "Atlanta",                   addr: "5600 Glenridge Dr NE, Atlanta, GA",     hours: "Mon–Fri 9a–4p", jur: "atl" },
+      { city: "Orlando",                   addr: "100 S Orange Ave, Orlando, FL",         hours: "Mon–Fri 9a–4p", jur: "atl" },
+      { city: "Boston",                    addr: "2 Park Plaza, Boston, MA",              hours: "Mon–Fri 9a–4p", jur: "ny" },
+      { city: "Seattle",                   addr: "2121 5th Ave, Seattle, WA",             hours: "Mon–Fri 9a–4p", jur: "sf" }
+    ];
+
+    // ------------------------------------------------------------------
+    // Data — apostille offices (per state summary)
+    // ------------------------------------------------------------------
+    const APOSTILLE = {
+      AL: { office: "Alabama Secretary of State", fee: 5, walkIn: "Montgomery (walk-in available)", mailDays: "7–10", notes: "Notarize first if notarial seal on birth cert.", url: "https://www.sos.alabama.gov/government-records/apostille-authentication" },
+      AK: { office: "Alaska Lt. Governor's Office", fee: 5, walkIn: "Juneau", mailDays: "7–10", notes: "", url: "https://ltgov.alaska.gov/" },
+      AZ: { office: "Arizona Secretary of State", fee: 3, walkIn: "Phoenix, Tucson", mailDays: "5–7", notes: "", url: "https://azsos.gov/business/notary-and-apostille/apostille-and-authentication" },
+      AR: { office: "Arkansas Secretary of State", fee: 10, walkIn: "Little Rock", mailDays: "5–7", notes: "", url: "https://www.sos.arkansas.gov/business-commercial-services-bcs/notary/apostilles-authentications" },
+      CA: { office: "California Secretary of State", fee: 20, walkIn: "Los Angeles, Sacramento (walk-in 8a–4p)", mailDays: "10–15", notes: "Mondays at LA office have long queues — try Tuesday morning.", url: "https://www.sos.ca.gov/notary/authentication" },
+      CO: { office: "Colorado Secretary of State", fee: 5, walkIn: "Denver", mailDays: "5–10", notes: "", url: "https://www.coloradosos.gov/pubs/notary/authentications.html" },
+      CT: { office: "Connecticut Secretary of the State", fee: 40, walkIn: "Hartford", mailDays: "10–14", notes: "", url: "https://portal.ct.gov/SOTS" },
+      DE: { office: "Delaware Secretary of State", fee: 30, walkIn: "Dover", mailDays: "7–10", notes: "", url: "https://corp.delaware.gov/apostille/" },
+      DC: { office: "US Dept of State (DC docs via State Department)", fee: 20, walkIn: "No walk-in — mail only", mailDays: "10–12 weeks (long)", notes: "DC birth certs go through US State Department, NOT a DC office.", url: "https://travel.state.gov/content/travel/en/records-and-authentications/authenticate-your-document.html" },
+      FL: { office: "Florida Department of State", fee: 10, walkIn: "Tallahassee (walk-in same-day)", mailDays: "5–7", notes: "Fast mail-in. No appointment needed.", url: "https://dos.myflorida.com/sunbiz/other-services/certifications/apostille-certification/" },
+      GA: { office: "Georgia Superior Court Clerks' Coop Authority", fee: 3, walkIn: "Atlanta", mailDays: "5–7", notes: "", url: "https://www.gsccca.org/search/authenticate" },
+      HI: { office: "Hawaii Lt. Governor's Office", fee: 1, walkIn: "Honolulu", mailDays: "7–10", notes: "", url: "https://ltgov.hawaii.gov/the-office/notary-apostille/" },
+      ID: { office: "Idaho Secretary of State", fee: 10, walkIn: "Boise", mailDays: "5–7", notes: "", url: "https://sos.idaho.gov/notary/" },
+      IL: { office: "Illinois Secretary of State (Index Dept)", fee: 2, walkIn: "Springfield only", mailDays: "10–14", notes: "Chicago office issues authentications, not apostilles — don't confuse them.", url: "https://www.ilsos.gov/departments/index/apostilles/home.html" },
+      IN: { office: "Indiana Secretary of State", fee: 2, walkIn: "Indianapolis", mailDays: "7–10", notes: "", url: "https://www.in.gov/sos/business-services/authentication-of-documents/" },
+      IA: { office: "Iowa Secretary of State", fee: 5, walkIn: "Des Moines", mailDays: "5–7", notes: "", url: "https://sos.iowa.gov/business/authentications.html" },
+      KS: { office: "Kansas Secretary of State", fee: 7.50, walkIn: "Topeka", mailDays: "5–7", notes: "", url: "https://sos.ks.gov/business/apostilles-authentications.html" },
+      KY: { office: "Kentucky Secretary of State", fee: 5, walkIn: "Frankfort", mailDays: "5–7", notes: "", url: "https://www.sos.ky.gov/bus/business-filings/apostille/Pages/default.aspx" },
+      LA: { office: "Louisiana Secretary of State", fee: 20, walkIn: "Baton Rouge", mailDays: "5–7", notes: "", url: "https://www.sos.la.gov/businessservices/commercialdivision/notaryservices/pages/default.aspx" },
+      ME: { office: "Maine Secretary of State", fee: 10, walkIn: "Augusta", mailDays: "5–7", notes: "", url: "https://www.maine.gov/sos/cec/rcn/notary/auth.html" },
+      MD: { office: "Maryland Secretary of State", fee: 5, walkIn: "Annapolis", mailDays: "5–10", notes: "", url: "https://sos.maryland.gov/Pages/Apostille.aspx" },
+      MA: { office: "Massachusetts Secretary of the Commonwealth", fee: 6, walkIn: "Boston", mailDays: "10–14", notes: "", url: "https://www.sec.state.ma.us/divisions/public-records-division/commissions-section.htm" },
+      MI: { office: "Michigan Department of State", fee: 1, walkIn: "Lansing", mailDays: "7–14", notes: "", url: "https://www.michigan.gov/sos" },
+      MN: { office: "Minnesota Secretary of State", fee: 5, walkIn: "Saint Paul", mailDays: "7–10", notes: "", url: "https://www.sos.state.mn.us/business-liens/business-help/apostilles-and-authentications/" },
+      MS: { office: "Mississippi Secretary of State", fee: 5, walkIn: "Jackson", mailDays: "5–7", notes: "Document must be notarized before apostille.", url: "https://www.sos.ms.gov/business-services/business-formation-services" },
+      MO: { office: "Missouri Secretary of State", fee: 10, walkIn: "Jefferson City", mailDays: "5–7", notes: "", url: "https://www.sos.mo.gov/business/commissions/apostille" },
+      MT: { office: "Montana Secretary of State", fee: 10, walkIn: "Helena", mailDays: "5–7", notes: "", url: "https://sosmt.gov/notary/" },
+      NE: { office: "Nebraska Secretary of State", fee: 10, walkIn: "Lincoln", mailDays: "5–7", notes: "", url: "https://sos.nebraska.gov/business-services/nebraska-notary-public-office" },
+      NV: { office: "Nevada Secretary of State", fee: 20, walkIn: "Carson City", mailDays: "5–7", notes: "", url: "https://www.nvsos.gov/sos/licensing/notary/apostilles-certifications" },
+      NH: { office: "New Hampshire Secretary of State", fee: 10, walkIn: "Concord", mailDays: "5–7", notes: "", url: "https://www.sos.nh.gov/apostille-certification" },
+      NJ: { office: "NJ Division of Revenue", fee: 25, walkIn: "No walk-in — mail only to Trenton", mailDays: "10–14", notes: "", url: "https://www.nj.gov/state/dos-apostilles.shtml" },
+      NM: { office: "New Mexico Secretary of State", fee: 3, walkIn: "Santa Fe", mailDays: "5–7", notes: "", url: "https://www.sos.state.nm.us/business-services/notary-and-apostille/" },
+      NY: { office: "NY Department of State", fee: 10, walkIn: "NYC and Albany (walk-in limited)", mailDays: "14–21", notes: "Mail-in is the usual path. Expedite rarely works.", url: "https://dos.ny.gov/apostille-or-certificate-authentication" },
+      NC: { office: "North Carolina Secretary of State", fee: 10, walkIn: "Raleigh", mailDays: "7–10", notes: "", url: "https://www.sosnc.gov/divisions/authentications" },
+      ND: { office: "North Dakota Secretary of State", fee: 10, walkIn: "Bismarck", mailDays: "5–7", notes: "", url: "https://sos.nd.gov/notary-services" },
+      OH: { office: "Ohio Secretary of State", fee: 5, walkIn: "Columbus", mailDays: "5–10", notes: "", url: "https://www.ohiosos.gov/notary/apostille/" },
+      OK: { office: "Oklahoma Secretary of State", fee: 25, walkIn: "Oklahoma City", mailDays: "5–7", notes: "", url: "https://www.sos.ok.gov/business/authentications.aspx" },
+      OR: { office: "Oregon Secretary of State", fee: 10, walkIn: "Salem", mailDays: "5–10", notes: "", url: "https://sos.oregon.gov/business/Pages/apostille.aspx" },
+      PA: { office: "Pennsylvania Department of State", fee: 15, walkIn: "Harrisburg", mailDays: "10–14", notes: "", url: "https://www.dos.pa.gov/OtherServices/Pages/Apostilles-Certifications.aspx" },
+      RI: { office: "Rhode Island Secretary of State", fee: 5, walkIn: "Providence", mailDays: "5–10", notes: "", url: "https://www.sos.ri.gov/divisions/business-services/apostille-notary" },
+      SC: { office: "South Carolina Secretary of State", fee: 2, walkIn: "Columbia", mailDays: "7–10", notes: "", url: "https://sos.sc.gov/administrative-services/apostillesauthentications" },
+      SD: { office: "South Dakota Secretary of State", fee: 5, walkIn: "Pierre", mailDays: "5–7", notes: "", url: "https://sosenterprise.sd.gov/BusinessServices/Notary/" },
+      TN: { office: "Tennessee Secretary of State", fee: 2, walkIn: "Nashville", mailDays: "5–7", notes: "", url: "https://sos.tn.gov/products/business-services/apostilles-and-authentications" },
+      TX: { office: "Texas Secretary of State", fee: 15, walkIn: "Austin (mail-preferred)", mailDays: "10–14", notes: "Some birth certificates need county-clerk notarization before apostille.", url: "https://www.sos.state.tx.us/authinfo.shtml" },
+      UT: { office: "Utah Lt. Governor's Office", fee: 20, walkIn: "Salt Lake City", mailDays: "5–7", notes: "", url: "https://notary.utah.gov/apostilles-authentications/" },
+      VT: { office: "Vermont Secretary of State", fee: 10, walkIn: "Montpelier", mailDays: "5–7", notes: "", url: "https://sos.vermont.gov/notaries/apostilles-authentications/" },
+      VA: { office: "Virginia Secretary of the Commonwealth", fee: 10, walkIn: "Richmond", mailDays: "7–10", notes: "", url: "https://www.commonwealth.virginia.gov/official-documents/authentications/" },
+      WA: { office: "Washington Secretary of State", fee: 15, walkIn: "Olympia", mailDays: "5–10", notes: "", url: "https://www.sos.wa.gov/corps-charities/apostilles-certificates" },
+      WV: { office: "West Virginia Secretary of State", fee: 10, walkIn: "Charleston", mailDays: "5–7", notes: "", url: "https://sos.wv.gov/business/Pages/AuthenticationsandApostilles.aspx" },
+      WI: { office: "Wisconsin Department of Financial Institutions", fee: 10, walkIn: "Madison", mailDays: "5–7", notes: "", url: "https://www.wdfi.org/apostilles/" },
+      WY: { office: "Wyoming Secretary of State", fee: 3, walkIn: "Cheyenne", mailDays: "5–7", notes: "", url: "https://sos.wyo.gov/Notary/Apostille.aspx" }
+    };
+
+    // ------------------------------------------------------------------
+    // Unified state filter — cascades to consulates, BLS, and apostille.
+    // Persisted to localStorage.
+    // ------------------------------------------------------------------
+    const STATE_KEY = "sahi_resources_state_v1";
+    const stateEl         = document.getElementById("global-state-filter");
+    const clearBtn        = document.getElementById("clear-state-filter");
+    const filterStatusEl  = document.getElementById("filter-status");
+    const consulatesGrid  = document.getElementById("consulates-grid");
+    const consulatesEmpty = document.getElementById("consulates-empty");
+    const blsGrid         = document.getElementById("bls-grid");
+    const blsEmpty        = document.getElementById("bls-empty");
+    const apoEl           = document.getElementById("apostille-detail");
+
+    // Populate state dropdown
+    US_STATES.forEach(([code, name]) => {
+      stateEl.appendChild(new Option(name, code));
+    });
+
+    function stateName(code) {
+      const row = US_STATES.find(s => s[0] === code);
+      return row ? row[1] : code;
+    }
+
+    // ------------------------------------------------------------------
+    // Render — consulates (filtered)
+    // ------------------------------------------------------------------
+    function renderConsulates(filterState) {
+      const list = filterState
+        ? CONSULATES.filter(c => c.id === STATE_TO_CONSULATE[filterState])
+        : CONSULATES;
+      if (list.length === 0) {
+        consulatesGrid.innerHTML = "";
+        consulatesEmpty.classList.remove("hidden");
+        consulatesEmpty.textContent =
+          `We don't have consulate info for ${stateName(filterState)} yet — check the official embassy page linked below.`;
+      } else {
+        consulatesEmpty.classList.add("hidden");
+        consulatesGrid.innerHTML = list.map(c => `
+          <article class="p-5 rounded-2xl border border-slate-200 bg-white sahi-lift">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="sahi-badge bg-slate-100 text-slate-700">${c.id.toUpperCase()}</span>
+              <span class="text-xs text-slate-400">${c.states.length} states</span>
+            </div>
+            <h3 class="font-display font-bold text-lg">${escapeHtml(c.name)}</h3>
+            <p class="mt-2 text-sm text-slate-600">${escapeHtml(c.address)}</p>
+            <p class="mt-2 text-xs text-slate-500">
+              <strong class="text-slate-700">Jurisdiction:</strong> ${c.states.join(", ")}
+            </p>
+            <p class="mt-1 text-xs text-slate-500">
+              <strong class="text-slate-700">BLS:</strong> ${escapeHtml(c.bls)}
+            </p>
+            <a href="${c.website}" target="_blank" rel="noopener noreferrer"
+               class="mt-3 inline-flex items-center gap-1 text-sm text-saffron-700 hover:underline">
+              Visit consulate site <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            </a>
+          </article>`).join("");
+      }
+      lucide.createIcons();
+    }
+
+    // ------------------------------------------------------------------
+    // Render — BLS (filtered)
+    // ------------------------------------------------------------------
+    function renderBLS(filterState) {
+      const jur = filterState ? STATE_TO_CONSULATE[filterState] : null;
+      const list = jur ? BLS_CENTERS.filter(b => b.jur === jur) : BLS_CENTERS;
+      if (list.length === 0) {
+        blsGrid.innerHTML = "";
+        blsEmpty.classList.remove("hidden");
+        blsEmpty.textContent =
+          `No BLS center in our list matches ${stateName(filterState)}. ` +
+          `Check blsindia-usa.com for the current list of application centers.`;
+      } else {
+        blsEmpty.classList.add("hidden");
+        blsGrid.innerHTML = list.map(b => `
+          <div class="p-4 rounded-xl border border-slate-200 bg-white">
+            <div class="flex items-center gap-2 mb-1">
+              <span class="sahi-badge bg-navy-50 text-navy-700">${b.jur.toUpperCase()}</span>
+            </div>
+            <p class="font-semibold text-slate-900">${escapeHtml(b.city)}</p>
+            <p class="mt-1 text-sm text-slate-600">${escapeHtml(b.addr)}</p>
+            <p class="mt-1 text-xs text-slate-500">${escapeHtml(b.hours)}</p>
+          </div>`).join("");
+      }
+    }
+
+    // ------------------------------------------------------------------
+    // Render — apostille (driven by the same state filter)
+    // ------------------------------------------------------------------
+    function renderApostille(code) {
+      if (!code) {
+        apoEl.innerHTML = `
+          <p class="text-slate-500 text-sm">
+            Pick your state above to see its apostille office, fees, hours, and gotchas.
+          </p>`;
+        return;
+      }
+      const a = APOSTILLE[code];
+      if (!a) {
+        apoEl.innerHTML = `
+          <p class="text-slate-500 text-sm">
+            We don't have detailed apostille info for ${escapeHtml(stateName(code))} yet —
+            check the
+            <a href="https://www.nass.org/can-I/apostille-authentication-certificate"
+               target="_blank" rel="noopener noreferrer" class="text-saffron-700 underline">
+              NASS directory
+            </a>.
+          </p>`;
+        return;
+      }
+      apoEl.innerHTML = `
+        <div class="p-6 rounded-2xl border border-slate-200 bg-white">
+          <h3 class="font-display font-black text-xl">${escapeHtml(stateName(code))}</h3>
+          <p class="text-slate-600">${escapeHtml(a.office)}</p>
+          <div class="mt-5 grid sm:grid-cols-3 gap-4 text-sm">
+            <div>
+              <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Fee</p>
+              <p class="text-lg font-bold">$${a.fee}</p>
+            </div>
+            <div>
+              <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Walk-in</p>
+              <p>${escapeHtml(a.walkIn)}</p>
+            </div>
+            <div>
+              <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Mail-in time</p>
+              <p>${escapeHtml(a.mailDays)} business days</p>
+            </div>
+          </div>
+          ${a.notes ? `<div class="sahi-callout note mt-4 text-sm"><strong>Note:</strong> ${escapeHtml(a.notes)}</div>` : ""}
+          <a href="${a.url}" target="_blank" rel="noopener noreferrer"
+             class="mt-4 inline-flex items-center gap-1 text-sm text-saffron-700 hover:underline">
+            Open official site <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+          </a>
+        </div>`;
+      lucide.createIcons();
+    }
+
+    // ------------------------------------------------------------------
+    // Cascade + persist
+    // ------------------------------------------------------------------
+    function applyFilter(code) {
+      renderConsulates(code);
+      renderBLS(code);
+      renderApostille(code);
+      if (code) {
+        const jur = (STATE_TO_CONSULATE[code] || "").toUpperCase();
+        filterStatusEl.innerHTML =
+          `Filtered to <strong>${escapeHtml(stateName(code))}</strong> — consulate jurisdiction: ${escapeHtml(jur || "unknown")}.`;
+      } else {
+        filterStatusEl.textContent = "Showing all consulates, BLS centers, and apostille data.";
+      }
+    }
+
+    stateEl.addEventListener("change", (e) => {
+      const code = e.target.value;
+      localStorage.setItem(STATE_KEY, code);
+      applyFilter(code);
+    });
+    clearBtn.addEventListener("click", () => {
+      stateEl.value = "";
+      localStorage.removeItem(STATE_KEY);
+      applyFilter("");
+    });
+
+    // Restore saved selection
+    const saved = localStorage.getItem(STATE_KEY) || "";
+    if (saved && US_STATES.some(s => s[0] === saved)) {
+      stateEl.value = saved;
+      applyFilter(saved);
+    } else {
+      applyFilter("");
+    }
+
+    // ------------------------------------------------------------------
+    // Render — fees
+    // ------------------------------------------------------------------
+    const feeBase = {
+      "minor":      { label: "Minor OCI",             amount: 275 },
+      "adult-new":  { label: "Adult new OCI",         amount: 275 },
+      "reissue":    { label: "OCI re-issuance",       amount: 100 },
+      "renounced":  { label: "OCI renunciation",      amount: 175 }
+    };
+    const blsService = 18;
+    function recalc() {
+      const appType = document.getElementById("fee-applicant").value;
+      const retType = document.getElementById("fee-return").value;
+      const apo = Number(document.getElementById("fee-apostille").value || 0);
+      const not = Number(document.getElementById("fee-notary").value || 0);
+      const courier = retType === "courier" ? 20 : 0;
+      const base = feeBase[appType];
+      const total = base.amount + blsService + courier + apo + not;
+      document.getElementById("fee-breakdown").innerHTML = `
+        <li class="flex justify-between"><span>${base.label}</span><span>$${base.amount}</span></li>
+        <li class="flex justify-between"><span>BLS service fee</span><span>$${blsService}</span></li>
+        <li class="flex justify-between"><span>Return courier</span><span>$${courier}</span></li>
+        <li class="flex justify-between"><span>State apostille</span><span>$${apo}</span></li>
+        <li class="flex justify-between"><span>Notary (estimate)</span><span>$${not}</span></li>`;
+      document.getElementById("fee-total").textContent = total;
+    }
+    ["fee-applicant","fee-return","fee-apostille","fee-notary"]
+      .forEach(id => document.getElementById(id).addEventListener("input", recalc));
+    recalc();
+  </script>
+</body>
+</html>
